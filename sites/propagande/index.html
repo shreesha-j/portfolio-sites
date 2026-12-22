@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" data-text-filters="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YOUR STUDIO - CREATIVE ENGINEERING STUDIO</title>
+<meta name="description" content="Your Studio is an independent web studio crafting tactile experiences with patience, intent and care.">
+<meta name="theme-color" content="#000">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preload" href="fonts/InterTight-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/InterTight-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="site-scroll" tabindex="0"><div id="site-content"><div class="wrapper">
+
+<div class="start-project"><a href="#contact" class="link s-p">Start a project<span class="scotch-layer" aria-hidden="true"><span class="scotch"></span></span></a></div>
+
+<main>
+<div class="showreel-overlay" role="dialog" aria-modal="true" aria-label="Showreel" tabindex="-1" inert>
+  <div class="controls">
+    <div class="actions">
+      <button type="button" class="action action-mute" aria-label="Mute"><svg class="icon icon-sound" viewBox="0 0 14 12" fill="none" stroke="currentColor"><path d="M1 4h3l4-3v10L4 8H1z"/><path class="wave" d="M10.5 3.5c1 1.4 1 3.6 0 5M12.5 2c1.8 2.3 1.8 5.7 0 8"/></svg><span class="label-mask" aria-hidden="true"><span class="label-sizer">Unmute</span><span class="label-prefix">Un<span class="label-rest">mute</span></span></span></button>
+      <a href="#" class="action action-back">Back to site</a>
+      <button type="button" class="action action-fullscreen" aria-label="Fullscreen"><svg class="icon icon-fullscreen" viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8"/></svg>Fullscreen</button>
+    </div>
+    <div class="bar">
+      <span class="time t-cur" aria-hidden="true">00:00</span>
+      <div class="track" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="48" aria-valuenow="0"><div class="track-line"><div class="track-fill"></div></div></div>
+      <span class="time t-dur" aria-hidden="true">00:48</span>
+      <button type="button" class="state" aria-label="Play"><svg class="state-icon play-icon" viewBox="0 0 14 16"><path d="M1 1l12 7-12 7z" fill="currentColor"/></svg><svg class="state-icon pause-icon active" viewBox="0 0 14 16"><path d="M2 1h3v14H2zM9 1h3v14H9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+  <canvas class="reel-full" width="1600" height="900"></canvas>
+  <div class="loader"></div>
+</div>
+
+<div class="page page-home">
+<div class="page-wrapper" data-loader="loading">
+  <div class="loader-wrapper">0</div>
+  <div class="canvas-wrapper"><canvas id="gl"></canvas></div>
+  <div class="page-container" inert>
+
+  <!-- HERO -->
+  <div id="hero" class="hero"><div class="hero-inner">
+    <div class="hero-head">
+      <img class="hero-head--logo" src="assets/mark.svg" width="286" height="303" alt="">
+      <div class="hero-head--name"><div class="paragraph" data-split><p>YOUR <br>STUDIO</p></div></div>
+      <div class="hero-head--infos">
+        <div class="paragraph" data-split><p>Interactive And Creative Engineering studio</p></div>
+        <div class="paragraph" data-split><p>Crafting tactile experiences with patience and intent.</p></div>
+      </div>
+    </div>
+    <h1 class="hero-main-title"><span class="sr-only">Your Studio, interactive and creative engineering studio</span></h1>
+    <div class="hero-bottom" aria-hidden="true"><p class="bottom-scroll">(SCROLL)</p><p class="indicator">/01</p></div>
+  </div></div>
+
+  <!-- ABOUT -->
+  <div id="about" class="l-about">
+    <div class="about-top">
+      <p class="top-indicator" aria-hidden="true"><span class="text">/02</span></p>
+      <h2 class="top-who"><span class="text">THE STUDIO</span></h2>
+      <p class="top-slogan"><span class="text">Every pixel, from sketch to release.</span></p>
+    </div>
+    <div class="paragraph" data-split><p class="about-headline">Your Studio is an independent digital workshop making award-winning experiences. We team up with agencies and brands on interactive work, combining rapid prototyping, motion, real-time 3D and engineering to define how they feel, move and react.</p></div>
+    <div class="about-showreel">
+      <div class="showreel-text"><h3>SHOWREEL</h3><p>(2019 — 2026)</p></div>
+      <button type="button" class="showreel-video gl" aria-label="Play showreel" aria-haspopup="dialog">
+        <span class="showreel-cta" aria-hidden="true"><span class="showreel-cta-track"><span class="showreel-cta-group"><span class="showreel-cta-item">Play full Showreel</span><span class="showreel-cta-item">Play full Showreel</span></span><span class="showreel-cta-group"><span class="showreel-cta-item">Play full Showreel</span><span class="showreel-cta-item">Play full Showreel</span></span></span></span>
+      </button>
+    </div>
+    <div class="about-details"><div class="about-details-content">
+      <div class="about-focus">
+        <p class="indicator" aria-hidden="true">/03</p>
+        <h3 class="label">FOCUS</h3>
+        <div class="focus-paragraph"><div class="paragraph" data-split>
+          <p>We own the whole technical side from first sketch to release. Joining early lets us try ideas, work around limits and make the calls that keep the build faithful to the creative intent.</p>
+          <p><br></p>
+          <p>Under the surface, we give the same attention to speed, stability and upkeep, so the work holds up just as well on an ordinary day as it does at launch.</p>
+        </div></div>
+      </div>
+      <div class="about-recognitions">
+        <h3 class="p1">RECOGNITIONS</h3>
+        <ul class="awards" role="list">
+          <li class="award"><div class="paragraph" data-split><p class="award-label">Build of the month</p></div><div class="paragraph" data-split><p class="award-count">x2</p></div></li>
+          <li class="award"><div class="paragraph" data-split><p class="award-label">Build of the day</p></div><div class="paragraph" data-split><p class="award-count">x11</p></div></li>
+          <li class="award"><div class="paragraph" data-split><p class="award-label">Craft award</p></div><div class="paragraph" data-split><p class="award-count">x12</p></div></li>
+          <li class="award"><div class="paragraph" data-split><p class="award-label">Studio of the year</p></div><div class="paragraph" data-split><p class="award-count">2026 Shortlist</p></div></li>
+        </ul>
+      </div>
+    </div><div class="about-details-overlay" aria-hidden="true"></div></div>
+  </div>
+
+  <!-- CASES -->
+  <div id="cases" class="l-cases">
+    <h2 class="sr-only">Projects</h2>
+    <div class="case-preview" aria-hidden="true"><canvas class="canvas-placeholder"></canvas><canvas class="canvas-preview"></canvas></div>
+    <!-- filled by main.js from CASES -->
+  </div>
+
+  <!-- SERVICES -->
+  <div id="services" class="l-services"><div class="services-content">
+    <div class="services-overlay"></div>
+    <div class="services-top">
+      <h2 class="s-p1"><span class="text">SERVICES</span></h2>
+      <p class="s-p2"><span class="text">Every layer of the build</span></p>
+      <p class="s-p3" aria-hidden="true"><span class="text">/04</span></p>
+    </div>
+    <ul class="sr-only"><li>WebGL &amp; 3D</li><li>Interaction</li><li>Front End</li><li>Systems</li><li>Commerce</li></ul>
+    <div class="services-list" aria-hidden="true"><ul class="list-container">
+      <li><div class="service-item" data-chars>WebGL &amp; 3D</div></li>
+      <li><div class="service-item" data-chars>Interaction</div></li>
+      <li><div class="service-item" data-chars>Front End</div></li>
+      <li><div class="service-item" data-chars>Systems</div></li>
+      <li><div class="service-item" data-chars>Commerce</div></li>
+    </ul></div>
+  </div></div>
+
+  <!-- TEAM (desktop) -->
+  <div id="team" class="l-team">
+    <div class="img-wrapper">
+      <div class="overlay"></div>
+      <picture class="img"><img src="assets/team.jpg" alt=""></picture>
+      <svg class="team-portraits" viewBox="0 0 1344 1004" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <g class="portrait" data-i="0"><path class="portrait-target" d="M 90,1003 L 90,499 C 90,457 140,437 203,429 L 210,387 C 189,345 196,241 275,227 C 350,230 364,339 343,387 L 350,429 C 420,437 476,465 480,513 L 480,1003 Z"/></g>
+        <g class="portrait" data-i="1"><path class="portrait-target" d="M 483,1003 L 490,555 C 490,527 532,521 581,513 C 560,457 553,339 602,311 C 644,289 742,289 777,317 C 812,353 805,471 784,521 C 826,527 858,541 860,583 L 860,1003 Z"/></g>
+        <g class="portrait" data-i="2"><path class="portrait-target" d="M 870,1003 L 875,499 C 882,451 938,429 1001,423 L 1008,387 C 980,339 980,247 1064,233 C 1148,233 1162,339 1134,387 L 1141,423 C 1211,429 1281,457 1290,507 L 1290,1003 Z"/></g>
+      </svg>
+    </div>
+    <div class="team-content">
+      <div class="team-top">
+        <p class="t-p1" aria-hidden="true"><span class="text">/05</span></p>
+        <p class="t-p2"><span class="text">YOUR STUDIO</span></p>
+        <h2 class="t-p3"><span class="text">THE TEAM</span></h2>
+      </div>
+      <div class="paragraph-outer"><div class="paragraph" data-split><p>Three builders with overlapping skills and separate instincts. We carry our different habits<br> into every project, testing ideas and choosing directions together.</p></div></div>
+      <ul class="sr-only">
+        <li><h3>Ada Vell</h3><p>Builder &amp; Co-Founder</p><p>Art direction, motion &amp; interaction feel</p></li>
+        <li><h3>Noor Kade</h3><p>Builder &amp; Co-Founder</p><p>Real-time graphics &amp; generative systems</p></li>
+        <li><h3>Teo Brann</h3><p>Builder &amp; Co-Founder</p><p>Technical direction, architecture &amp; creative code</p></li>
+      </ul>
+      <div class="content" aria-hidden="true">
+        <div class="content-line"><div class="line-text">Your</div></div>
+        <div class="content-line"><div class="line-text">Studio</div></div>
+        <div class="content-line"><div class="line-text">Builders</div></div>
+        <div class="content-line"><div class="line-text">&nbsp;</div></div>
+        <div class="content-line"><div class="line-text">hello@yourstudio.example</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEAM (mobile) -->
+  <div class="l__team--mobile"><div class="team-content">
+    <div class="team-top"><h2 class="m-p2">YOUR STUDIO TEAM</h2><p class="m-p1" aria-hidden="true">/05</p></div>
+    <div class="paragraph-wrapper"><div class="paragraph" data-split><p>Three builders with overlapping skills and separate instincts. We carry our different habits into every project, testing ideas and choosing directions together.</p></div></div>
+    <div class="team">
+      <div class="team-item"><picture class="team-image"><img src="assets/team-a.jpg" alt="" loading="eager"></picture><h3 class="team-name">Ada Vell</h3>
+        <div class="info-wrapper"><p class="label">Function</p><p class="info">Builder &amp; Co-Founder</p></div>
+        <div class="info-wrapper"><p class="label">expertise</p><p class="info">Art direction, motion &amp; interaction feel</p></div>
+        <div class="info-wrapper"><p class="label">email</p><a href="#contact" class="info">ada@yourstudio.example</a></div></div>
+      <div class="team-item--right team-item"><picture class="team-image"><img src="assets/team-b.jpg" alt="" loading="eager"></picture><h3 class="team-name">Noor Kade</h3>
+        <div class="info-wrapper"><p class="label">Function</p><p class="info">Builder &amp; Co-Founder</p></div>
+        <div class="info-wrapper"><p class="label">expertise</p><p class="info">Real-time graphics &amp; generative systems</p></div>
+        <div class="info-wrapper"><p class="label">email</p><a href="#contact" class="info">noor@yourstudio.example</a></div></div>
+      <div class="team-item"><picture class="team-image"><img src="assets/team-c.jpg" alt="" loading="eager"></picture><h3 class="team-name">Teo Brann</h3>
+        <div class="info-wrapper"><p class="label">Function</p><p class="info">Builder &amp; Co-Founder</p></div>
+        <div class="info-wrapper"><p class="label">expertise</p><p class="info">Technical direction, architecture &amp; creative code</p></div>
+        <div class="info-wrapper"><p class="label">email</p><a href="#contact" class="info">teo@yourstudio.example</a></div></div>
+    </div>
+  </div><div class="team-overlay"></div></div>
+
+  <!-- FOOTER -->
+  <div id="contact" class="l-footer"><div class="footer-content">
+    <div class="overlay"></div>
+    <div class="footer-main">
+      <div class="footer-top">
+        <p class="f-p1" aria-hidden="true"><span class="text">/06</span></p>
+        <h2 class="f-p2"><span class="text">CONTACT</span></h2>
+        <p class="f-p3"><span class="text">YOUR STUDIO</span></p>
+      </div>
+      <div class="footer-contact"><p class="contact-text">Have an idea worth shipping? <br>Let's make it real together.</p></div>
+      <div class="contact-email">
+        <p class="label"><span class="email-text">E:</span></p>
+        <a href="#contact" class="link email-desktop"><span class="email-text">hello@yourstudio.example</span><span class="scotch-layer" aria-hidden="true"><span class="scotch"></span></span></a>
+        <a href="#contact" class="link email-mobile"><span class="email-text">Send us an email</span><span class="scotch-layer" aria-hidden="true"><span class="scotch"></span></span></a>
+      </div>
+      <div class="separator"></div>
+      <div class="footer-bottom">
+        <img class="footer-logo" src="assets/mark.svg" width="286" height="303" alt="Your Studio">
+        <div class="sitemap pb2">
+          <a href="#hero" class="link"><span class="text">Intro</span><span class="scotch-layer" aria-hidden="true"><span class="scotch"></span></span></a>
+          <a href="#about" class="link"><span class="text">About</span><span class="scotch-layer" aria-hidden="true"><span class="scotch"></span></span></a>
+          <a href="#cases" class="link"><span class="text">Projects</span><span class="scotch-layer" aria-hidden="true"><span class="scotch"></span></span></a>
+          <a href="#services" class="link"><span class="text">Services</span><span class="scotch-layer" aria-hidden="true"><span class="scotch"></span></span></a>
+          <a href="#team" class="link"><span class="text">Team</span><span class="scotch-layer" aria-hidden="true"><span class="scotch"></span></span></a>
+        </div>
+        <div class="networks pb3">
+          <a href="#contact" class="link"><span class="text">Instagram</span><span class="scotch-layer" aria-hidden="true"><span class="scotch"></span></span></a>
+          <a href="#contact" class="link"><span class="text">Twitter / X</span><span class="scotch-layer" aria-hidden="true"><span class="scotch"></span></span></a>
+          <a href="#contact" class="link"><span class="text">BlueSky</span><span class="scotch-layer" aria-hidden="true"><span class="scotch"></span></span></a>
+          <a href="#contact" class="link"><span class="text">LinkedIn</span><span class="scotch-layer" aria-hidden="true"><span class="scotch"></span></span></a>
+          <a href="#contact" class="link"><span class="text">Awwwards</span><span class="scotch-layer" aria-hidden="true"><span class="scotch"></span></span></a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-title" aria-hidden="true"></div>
+    <div class="footer-credits"><div class="credits">
+      <div class="credit-ui"><span class="text">UI Design by </span><a href="#contact" class="link"><span class="text">Your Studio</span><span class="scotch-layer" aria-hidden="true"><span class="scotch"></span></span></a></div>
+      <div class="credit-ad"><span class="text">Brand Design by </span><a href="#contact" class="link"><span class="text">Your Studio</span><span class="scotch-layer" aria-hidden="true"><span class="scotch"></span></span></a></div>
+      <p class="copyright"><span class="text">©Your Studio 2026</span></p>
+    </div><button class="link back-top"><span class="text">BACK TO TOP</span><span class="scotch-layer" aria-hidden="true"><span class="scotch"></span></span></button></div>
+  </div></div>
+
+  </div>
+</div>
+</div>
+</main>
+</div></div></div>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <filter id="text-distort-sm" x="0" y="0" width="100%" height="100%"><feTurbulence type="turbulence" baseFrequency="0.08" numOctaves="2" result="t1"/><feDisplacementMap in="SourceGraphic" in2="t1" scale="0.6" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="0.3" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 4 -2" result="r"/><feComposite in="SourceGraphic" in2="r" operator="over" result="c"/><feTurbulence type="turbulence" baseFrequency="1.8" numOctaves="2" result="t2"/><feDisplacementMap in="c" in2="t2" scale="0.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="text-distort-md" x="0" y="0" width="100%" height="100%"><feTurbulence type="turbulence" baseFrequency="0.04" numOctaves="2" result="t1"/><feDisplacementMap in="SourceGraphic" in2="t1" scale="1.2" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="0.6" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 4 -2" result="r"/><feComposite in="SourceGraphic" in2="r" operator="atop" result="c"/><feTurbulence type="turbulence" baseFrequency="1.2" numOctaves="2" result="t2"/><feDisplacementMap in="c" in2="t2" scale="1.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="text-distort-lg" x="0" y="0" width="100%" height="100%"><feTurbulence type="turbulence" baseFrequency="0.02" numOctaves="2" result="t1"/><feDisplacementMap in="SourceGraphic" in2="t1" scale="2.3" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="2" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 4 -2" result="r"/><feComposite in="SourceGraphic" in2="r" operator="atop" result="c"/><feTurbulence type="turbulence" baseFrequency="0.9" numOctaves="2" result="t2"/><feDisplacementMap in="c" in2="t2" scale="2.3" xChannelSelector="R" yChannelSelector="G"/></filter>
+</svg>
+
+<script src="js/vendor/lenis.min.js"></script>
+<script src="js/art.js"></script>
+<script src="js/gl.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
