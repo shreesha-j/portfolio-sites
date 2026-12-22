@@ -1,0 +1,6 @@
+sites/*/_work/
+.prof-*/
+.done-prof-*/
+__pycache__/
+*.pyc
+.DS_Store
