@@ -67,6 +67,10 @@ s = RW.sum(1); RW[s > 0] /= s[s > 0, None]
 _hw = RW[:, REDUCED.index('head')] + 0.5 * RW[:, REDUCED.index('neck')]
 _piv = sk.head['neck03']
 V = _piv + (V - _piv) * (1 + 0.21 * _hw)[:, None]
+# and a longer neck: the head and the top of the neck rise, so his jaw and neck clear the collar
+_n0, _n3 = sk.head['neck01'][1], sk.head['neck03'][1]
+_up = np.clip(RW[:, REDUCED.index('head')] + RW[:, REDUCED.index('neck')] * np.clip((V[:, 1] - _n0) / max(_n3 - _n0, 1e-3), 0, 1), 0, 1)
+V[:, 1] += 0.32 * _up
 sk = fl.Skeleton(os.path.join(MH, 'rigs', 'default.mhskel'), os.path.join(MH, 'rigs', 'default_weights.mhw'), V)
 H = sk.head
 
@@ -216,6 +220,32 @@ def boundary_loops_edges(F):
 FQ = [None]
 
 
+def envelope(S, wgt, A, B, nth=56, nh=28, sig=(2.2, 1.6), lift=0.04):
+    """push points (weighted by wgt) out to a smooth envelope round the segment A->B: the largest radius per
+    (angle, height) cell, blurred, so hollows between bulges fill as cloth would and the outline stays round"""
+    from scipy.ndimage import gaussian_filter
+    ax = (B - A) / np.linalg.norm(B - A); L = np.linalg.norm(B - A)
+    ref = np.cross(ax, [0, 0, 1.0]); ref = ref if np.linalg.norm(ref) > 0.2 else np.cross(ax, [1.0, 0, 0]); ref /= np.linalg.norm(ref); ref2 = np.cross(ax, ref)
+    q = S - A; h = q @ ax; rv = q - np.outer(h, ax); r = np.linalg.norm(rv, axis=1)
+    th = np.arctan2(rv @ ref2, rv @ ref)
+    m = wgt > 0.05
+    if m.sum() < 20: return S
+    h0, h1 = h[m].min(), h[m].max()
+    ih = np.clip(((h - h0) / max(h1 - h0, 1e-3) * (nh - 1)).round().astype(int), 0, nh - 1)
+    it = (((th + np.pi) / (2 * np.pi)) * nth).astype(int) % nth
+    grid = np.zeros((nh, nth)); has = np.zeros((nh, nth))
+    np.maximum.at(grid, (ih[m], it[m]), r[m]); has[ih[m], it[m]] = 1
+    # fill empty cells from their neighbours, then blur (periodic round the axis)
+    g2 = gaussian_filter(grid * has, sig, mode=('nearest', 'wrap')); h2 = gaussian_filter(has, sig, mode=('nearest', 'wrap'))
+    filled = np.where(has > 0, grid, g2 / np.maximum(h2, 1e-6))
+    env = gaussian_filter(filled, sig, mode=('nearest', 'wrap'))
+    env = np.maximum(env, gaussian_filter(np.maximum(env, filled), sig, mode=('nearest', 'wrap')))
+    target = env[ih, it] + lift
+    newr = np.where(m, r + np.clip(target - r, 0, None) * np.clip(wgt, 0, 1), r)
+    dirv = rv / np.maximum(r, 1e-9)[:, None]
+    return A + np.outer(h, ax) + dirv * newr[:, None]
+
+
 def smooth_boundary(P, be, it=20):
     """relax points along their open boundary loops (1D Laplacian on the loop)"""
     P = P.copy(); n = len(P)
@@ -229,7 +259,7 @@ def smooth_boundary(P, be, it=20):
     return P
 
 
-def shell(used, Fl, thick, extra_fn=None, levels=2, lip=True, drape=24, keep=0.7, pre=0):
+def shell(used, Fl, thick, extra_fn=None, levels=2, lip=True, drape=24, keep=0.7, pre=0, envelopes=()):
     """offset a body patch (posed) outward by thick (per used vert) and let it hang over the body like cloth:
     smooth it, push it back out wherever it came closer than keep*thick, repeat. Then subdivide, smooth and
     add detail along the normals. Returns V, quads, weights, base (pre-detail) positions and body points."""
@@ -249,6 +279,10 @@ def shell(used, Fl, thick, extra_fn=None, levels=2, lip=True, drape=24, keep=0.7
         S = fl.smooth(S, Fl, n_iter=3, lam=0.6, mu=-0.64)
         h = ((S - P) * Nn).sum(1)
         S = S + Nn * np.maximum(0, keep * thick - h)[:, None]
+    # cloth does not dip between the muscles: round a body part, push the shell out to a blurred envelope of itself
+    for wfn, A_, B_ in envelopes:
+        S = envelope(S, wfn(used), A_, B_)
+        S = fl.smooth(S, Fl, n_iter=4, lam=0.6, mu=-0.62)
     W = RW[used]; src = P.copy(); T = thick.copy()
     Fq = Fl
     for _ in range(levels):
@@ -389,6 +423,9 @@ def build_jacket():
     th = np.where(onArm, 0.56 + 0.1 * smoothstep(0.2, 0.9, t_fore), 0.72)
     th = np.where(neckw[used] > 0.25, 0.42 + 0.2 * smoothstep(sk.head['neck01'][1], sk.head['neck03'][1] + 0.3, R[:, 1]), th)   # the funnel collar
     th += 0.06 * smoothstep(hipY + 3.0, hipY + 5.0, R[:, 1]) * (armw[used] < 0.5)  # boxy shoulders and chest
+    # (but no bulge over the shoulder joints themselves: the raised arms would push it up round his ears)
+    dsh = np.minimum(np.linalg.norm(R - sk.head['upperarm01.L'], axis=1), np.linalg.norm(R - sk.head['upperarm01.R'], axis=1))
+    th -= 0.16 * (1 - smoothstep(0.5, 1.4, dsh))
     th -= 0.2 * (1 - smoothstep(hipY + 0.55, hipY + 1.25, R[:, 1]))               # the hem draws in
     th = fl.smooth(th, Fl, n_iter=10, lam=0.5, mu=0)
 
@@ -409,20 +446,18 @@ def build_jacket():
         d = amp1 * g1 + np.where(arm, 0.03 + 0.03 * elbow + 0.03 * cuff, 0.008) * g2
         # a hint of puffer baffles on the body, and the zip
         y = S[:, 1]
-        # large soft puffer baffles: wide horizontal channels on the body, rings down the sleeves
-        chan = (ridge(2 * np.pi * (y / 1.75 + 0.08 * NOISE_A(S * 0.6))) - 0.6) * 0.07 * (~arm)
-        chan += (ridge(2 * np.pi * (u * 2.3 + 0.06 * NOISE_A(S * 0.7))) - 0.6) * 0.05 * arm
-        # deep folds where the raised arms meet the body, fanning out from each armpit
+        chan = (ridge(2 * np.pi * (y / 1.3 + 0.1 * NOISE_A(S * 0.6))) - 0.6) * 0.02 * (~arm)
+        zip_ = (-0.06 * np.exp(-(S[:, 0] / 0.03) ** 2) + 0.025 * np.exp(-((np.abs(S[:, 0]) - 0.09) / 0.04) ** 2)) * (S[:, 2] > 0.5) * (~arm)
+        hem = 0.04 * ridge(2 * np.pi * (y - hipY) / 0.2) * (1 - smoothstep(hipY + 0.75, hipY + 1.05, src[:, 1]))
+        # deep folds where the raised arms meet the body, fanning out from each armpit (creases, no added bulk)
         for sd in 'LR':
             A = 0.55 * J[f'upperarm01.{sd}'] + 0.45 * J['spine01'] - np.array([0, 0.9, 0])
             q = S - A; r = np.linalg.norm(q, axis=1)
             e1 = np.array([0, -1.0, 0]) - Nf * (-Nf[:, 1:2]); e1 /= np.maximum(np.linalg.norm(e1, axis=1, keepdims=True), 1e-9)
             e2 = np.cross(Nf, e1)
             phi = np.arctan2((q * e2).sum(1), (q * e1).sum(1))
-            wgt = np.exp(-(r / 1.5) ** 2) * smoothstep(0.15, 0.6, r)
-            chan += 0.11 * wgt * (ridge(phi * 5.0 + 0.7 * NOISE_A(S)) - 0.6)
-        zip_ = (-0.06 * np.exp(-(S[:, 0] / 0.03) ** 2) + 0.025 * np.exp(-((np.abs(S[:, 0]) - 0.09) / 0.04) ** 2)) * (S[:, 2] > 0.5) * (~arm)
-        hem = 0.04 * ridge(2 * np.pi * (y - hipY) / 0.2) * (1 - smoothstep(hipY + 0.75, hipY + 1.05, src[:, 1]))
+            wgt = np.exp(-(r / 1.4) ** 2) * smoothstep(0.15, 0.6, r)
+            chan += 0.07 * wgt * (ridge(phi * 5.0 + 0.7 * NOISE_A(S)) - 0.85)
         d += chan + zip_ + hem + 0.01 * NOISE_C(S)
         return d
     S, Fq, W, base, src = shell(used, Fl, th, detail, LEVELS, drape=70, keep=0.12, pre=0)
@@ -520,16 +555,16 @@ def build_collar():
     L = np.linalg.norm(B - A)
     nth, prof = 72, []
     # profile (radial offset, height): inner wall up, a rolled top, the outer wall down
-    top = 0.62 * L
+    top = 0.34 * L
     for t in np.linspace(-0.25, 1, 8): prof.append((0.05, -0.35 + (top + 0.35) * t))
-    for a_ in np.linspace(np.pi, 0, 10)[1:]: prof.append((0.05 + 0.13 + 0.13 * np.cos(a_), top + 0.12 * np.sin(a_)))
-    for t in np.linspace(0, 1, 12)[1:]: prof.append((0.31 + 0.32 * t ** 2, top - (top + 0.55) * t))
+    for a_ in np.linspace(np.pi, 0, 10)[1:]: prof.append((0.05 + 0.1 + 0.1 * np.cos(a_), top + 0.09 * np.sin(a_)))
+    for t in np.linspace(0, 1, 12)[1:]: prof.append((0.25 + 0.36 * t ** 2, top - (top + 0.55) * t))
     prof = np.array(prof)
     th = np.linspace(0, 2 * np.pi, nth, endpoint=False)
     front = np.cos(th)                                    # +v is his front
     P = []
     for i, (ro, h) in enumerate(prof):
-        lowf = 0.5 * np.clip(front, 0, 1) ** 1.5 * (h > 0)       # lower at the front, under the chin
+        lowf = 0.75 * np.clip(front, 0, 1) ** 1.5 * (h > 0)       # lower at the front, under the chin
         hh = np.minimum(h, h - lowf * (h / max(top, 1e-3)))
         rr_u = ru + ro + 0.03 * np.sin(th * 7 + 1.3) * (ro > 0.2)
         rr_v = rv + ro + 0.03 * np.sin(th * 7 + 1.3) * (ro > 0.2)
@@ -558,7 +593,8 @@ EYE_Y = sk.head['eye.L'][1]
 
 
 def cap_cut(P):
-    return EYE_Y + 0.30 + 0.30 * (P[:, 2] - 1.3)        # high over the brow, low at the back
+    # high over the left brow, down toward the ear on his right side, low at the back
+    return EYE_Y + 0.30 + 0.30 * (P[:, 2] - 1.3) - 0.22 * np.clip(-P[:, 0] / 0.9, 0, 1)
 
 
 def build_cap():
@@ -573,19 +609,31 @@ def build_cap():
     P0 = R; Nn = smooth_normals(fl.vertex_normals(V, BT)[used], Fl, 14)
     be0 = np.unique(boundary_loops_edges(Fl))
     P0 = P0.copy(); P0[be0, 1] = cap_cut(P0[be0]) + 0.02           # the edge follows the cut, not the stair steps
-    band = P0 + Nn * 0.09
+    band = P0 + Nn * 0.07
     # a beret: an oblate cushion above, tipped back and to his right
     hc = sk.head['head']; top = V[bodyset & (headw > 0.5)][:, 1].max()
     hb = V[bodyset & (headw > 0.5)]; hsz = (hb[:, 0].max() - hb[:, 0].min()) / 1.82     # (the beret grows with the head)
-    C = np.array([-0.08, top - 0.42 * hsz, hc[2] - 0.12 * hsz])
-    rad = np.array([1.34, 0.66, 1.42]) * hsz
+    # a soft beret: a full, rounded crown (not a disc), tipped and sagging over his right side, a little volume at the back
+    C = np.array([-0.22 * hsz, top - 0.34 * hsz, hc[2] - 0.2 * hsz])
+    rad = np.array([1.3, 0.58, 1.38]) * hsz
     dvec = P0 - C; dn = dvec / np.linalg.norm(dvec, axis=1, keepdims=True)
     k = 1 / np.sqrt(((dn / rad) ** 2).sum(1))
     beret = C + dn * k[:, None]
     hh = (P0[:, 1] - cap_cut(P0)) / np.maximum(1e-3, (top - cap_cut(P0)))
-    wgt = smoothstep(0.12, 0.55, hh)
+    wgt = smoothstep(0.04, 0.6, hh)
+    tip = fl.rot([0, 0, 1], 24) @ fl.rot([1, 0, 0], -6)
+    beret = (beret - C) @ tip.T + C
+    side_ = np.clip(-(beret[:, 0] - C[0]) / rad[0], 0, 1)
+    back_ = np.clip(-(beret[:, 2] - C[2]) / rad[2], 0, 1)
+    beret[:, 1] -= side_ ** 1.5 * 0.5 * hsz                       # sags down over that side toward the ear
+    beret[:, 0] -= side_ ** 2 * 0.12 * hsz
+    beret[:, 2] -= back_ ** 2 * 0.14 * hsz                        # and the cloth gathers behind
+    beret[:, 1] += back_ ** 2 * (1 - side_) * 0.06 * hsz
     S = band * (1 - wgt[:, None]) + beret * wgt[:, None]
-    S = fl.smooth(S, Fl, n_iter=16)
+    for _ in range(6):
+        S = fl.smooth(S, Fl, n_iter=8)
+        h = ((S - P0) * Nn).sum(1)                                 # never into the head
+        S = S + Nn * np.maximum(0, 0.08 - h)[:, None]
     W = RW[used]; T = th; src = P0
     Fq = Fl
     for _ in range(LEVELS):
@@ -595,7 +643,7 @@ def build_cap():
     rel = S - sk.head['head']
     ang = np.arctan2(rel[:, 0], rel[:, 2])
     band = 1 - smoothstep(0.18, 0.32, S[:, 1] - cap_cut(S) + 0.1)
-    d = 0.04 * band + 0.02 * NOISE_B(S) * (1 - band) + 0.006 * NOISE_C(S)
+    d = 0.015 * band + 0.012 * NOISE_B(S) * (1 - band) * smoothstep(0.1, 0.5, 1 - band)
     S = S + Nf * d[:, None]
     be = boundary_loops_edges(Fq)
     vs = np.unique(be); m2 = -np.ones(len(S), int); m2[vs] = len(S) + np.arange(len(vs))
@@ -637,8 +685,11 @@ def tube(points, radius, seg=10, closed=False):
 
 
 def build_glasses():
-    zc, R = 0.25, 1.62
     eye = sk.head['eye.L']
+    # the wrap sits just clear of the brow and the bridge of the nose
+    hv_ = V[bodyset & (headw > 0.5)]
+    near = hv_[(np.abs(hv_[:, 0]) < 0.6) & (np.abs(hv_[:, 1] - eye[1]) < 0.22)]
+    R = 1.5; zc = near[:, 2].max() + 0.1 - R
     def on_wrap(s, y, out=0.0):
         a = s / R
         return np.c_[np.sin(a) * (R + out), y, zc + np.cos(a) * (R + out)]
@@ -646,7 +697,7 @@ def build_glasses():
     def add(lst, fl_, v, f):
         off = sum(len(x) for x in lst); lst.append(v); fl_.append(f + off)
     for sg in (1, -1):
-        sc, yc, a, b, tilt = sg * 0.39, eye[1] + 0.0, 0.4, 0.16, np.radians(8) * sg
+        sc, yc, a, b, tilt = sg * 0.43, eye[1] + 0.0, 0.46, 0.18, np.radians(9) * sg
         rings, segs = 6, 40
         pts = []
         for r in range(rings + 1):
@@ -663,7 +714,7 @@ def build_glasses():
                 q.append([r * segs + k, r * segs + k2, (r + 1) * segs + k2, (r + 1) * segs + k])
         add(lensV, lensF, v, np.array(q))
         rim = pts[rings * segs:]
-        fv, ff = tube(on_wrap(rim[:, 0], rim[:, 1], 0.02), 0.045, 10, closed=True)
+        fv, ff = tube(on_wrap(rim[:, 0], rim[:, 1], 0.025), 0.06, 12, closed=True)
         add(frameV, frameF, fv, ff)
         # temple arm: from the outer edge back over the ear
         s_out = sc + sg * a * 0.98
@@ -672,11 +723,11 @@ def build_glasses():
         arm = np.array([np.array(x, float) for x in arm])
         tt = np.linspace(0, 1, 24); A = np.array([np.interp(tt * (len(arm) - 1), np.arange(len(arm)), arm[:, k]) for k in range(3)]).T
         A = fl.smooth(A, np.c_[np.arange(len(A) - 1), np.arange(1, len(A))], n_iter=6, mask=np.r_[False, np.ones(len(A) - 2, bool), False])
-        fv, ff = tube(A, np.linspace(0.06, 0.035, len(A)), 8)
+        fv, ff = tube(A, np.linspace(0.08, 0.05, len(A)), 8)
         add(frameV, frameF, fv, ff)
     # bridge
     br = on_wrap(np.linspace(-0.07, 0.07, 9), eye[1] + 0.09 + 0.03 * np.cos(np.linspace(-1.5, 1.5, 9)), 0.02)
-    fv, ff = tube(br, 0.05, 8); add(frameV, frameF, fv, ff)
+    fv, ff = tube(br, 0.07, 8); add(frameV, frameF, fv, ff)
     LV, LF = np.concatenate(lensV), np.concatenate(lensF)
     FV, FF = np.concatenate(frameV), np.concatenate(frameF)
     return pose_rigid(LV, 'head'), LF, pose_rigid(FV, 'head'), FF
@@ -697,7 +748,7 @@ def skin_colors(idx):
     beard |= (headw[idx] + neckw[idx] > 0.5) & (y < 8.55) & (y > 7.95) & (z > 0.65)      # under the jaw
     stache = head & (np.abs(x) < 0.28) & (y > mouth[1] + 0.05) & (y < nose_y - 0.08) & (z > 1.45)
     ear = (np.abs(x) > 0.78) & (z > -0.35) & (z < 0.75) & (y > EYE_Y - 0.75) & (y < EYE_Y + 0.25)
-    side = head & (np.abs(x) > 0.66) & (y > cap_cut(R) - 0.55) & (y < cap_cut(R) + 0.1) & (z > -0.6) & (z < 0.9) & ~ear  # short hair
+    side = head & (np.abs(x) > 0.66) & (y > np.maximum(cap_cut(R) - 0.4, EYE_Y + 0.08)) & (y < cap_cut(R) + 0.1) & (z > -0.6) & (z < 0.8) & ~ear  # short hair
     back = head & (z < 0.1) & (y < cap_cut(R) + 0.1) & (y > cap_cut(R) - 0.9)
     edge = smoothstep(0.0, 0.16, cheek_line - y)
     k = np.maximum.reduce([side * 1.0, back * 1.0])      # (beard, brows and lips come from the face photograph)

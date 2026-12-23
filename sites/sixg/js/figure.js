@@ -232,8 +232,8 @@ function materials() {
     jacket: M({ color: 0x121214, roughness: 0.72, sheen: 0.7, sheenColor: new THREE.Color(0x26262c), sheenRoughness: 0.45, clearcoat: 0.06, clearcoatRoughness: 0.5, envMapIntensity: 0.5, side: THREE.DoubleSide }, 0),
     pants: M({ color: 0x131315, roughness: 0.9, sheen: 0.7, sheenColor: new THREE.Color(0x24242a), sheenRoughness: 0.6, envMapIntensity: 0.45, side: THREE.DoubleSide }, 0),
     cap: M({ color: 0x0f0f11, roughness: 0.95, sheen: 0.8, sheenColor: new THREE.Color(0x26262a), sheenRoughness: 0.7, envMapIntensity: 0.35, side: THREE.DoubleSide }, 0),
-    frame: M({ color: 0x030304, roughness: 0.4, specularIntensity: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.2, envMapIntensity: 0.15, side: THREE.DoubleSide }, 3),
-    lens: M({ color: 0x010102, roughness: 0.1, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.35, side: THREE.DoubleSide }, 3),
+    frame: M({ color: 0x040405, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.32, side: THREE.DoubleSide }, 3),
+    lens: M({ color: 0x010102, roughness: 0.05, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 0.3, side: THREE.DoubleSide }, 3),
     shoe: M({ color: 0xe01848, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 2.2 }, 2),
     sole: M({ color: 0xe83a66, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.1, envMapIntensity: 1.4 }, 2),
   };
