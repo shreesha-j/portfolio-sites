@@ -10,7 +10,7 @@ a sticker pack on a cutting mat, a name-your-app sticker, a rack of visitor note
 - `index.html`, `css/site.css`
 - `js/head.js` light/theme/lang before first paint · `js/scenes.js` place engine (paper painter, kit, people, lights) · `js/places.js` ten invented places
 - `js/cover.js` cover art + camera constants + projection · `js/book.js` three.js pop-up book (ES module) · `js/hero.js` poster, tabs, caption, guest card, footprints, photo prints
-- `js/page.js` light menu, language, persona switch, pack flight, shipyard sticker, notes rack, sound, peek & land, marker selection, confetti, photo grid · `js/photos.js` 48 code-painted film frames
+- `js/page.js` light menu, language, persona switch, pack flight, shipyard sticker, notes rack, sound, peek & land, marker selection, confetti, photo grid · `js/photos.js` + `js/photos-list.js` the film drawer (182 frames in `assets/photos/f` 900 px and `t` 320 px)
 - Inner pages: `apps/` (the pack lands and tears open), `timeline/` (earlier sightings), `cards/` (all notes)
 - `js/vendor/three.module.min.js` three.js r160 (MIT, from npm/jsdelivr)
 
@@ -40,7 +40,12 @@ a sticker pack on a cutting mat, a name-your-app sticker, a rack of visitor note
 | JA / Sound | language swap (layered copy), synthesized soft cues after first touch | — |
 
 ## Assets (all made for this page)
-- Places, people, cover, stamps, guest-card paper, notes, film photographs: drawn in code (canvas), my own designs and invented places.
+- Places, people, cover, stamps, guest-card paper, notes: drawn in code (canvas), my own designs and invented places.
+- Film drawer: 182 photographs rendered locally with SDXL 1.0 inpainting (whole-frame mask, OpenRAIL++-M; `tools/sdxl_gen.py`).
+  - All people in them are invented.
+  - Prompts and seeds come from `tools/make_photos.py jobs` (35mm film look; portraits / everyday / landscapes; about a quarter black-and-white).
+  - `tools/make_photos.py build` balances the colour frames toward the original's cooler daylight and writes WebP sizes.
+  - Frames 010, 069, 125, 138 and 174 are re-rendered with no film-stock names and no signage: the first renders drew a real film brand or invented shop lettering.
 - Avatars, favicon, 4 client logos, sticker pack: hand-written SVG (`assets/`). No images, logos, models or audio from the original.
 
 ## Fonts
@@ -53,3 +58,5 @@ a sticker pack on a cutting mat, a name-your-app sticker, a rack of visitor note
 - Scenes are simpler than the original's hand-tuned ones (fewer props, no crows / rare street events), drawn as explicit sheets instead of auto-cut layers.
 - Notes and posts are stored in localStorage (no guestbook server). Language switch has no letter-scramble effect. The photo viewer is simplified.
 - Like the original, the notes rack keeps the paper of the light it loaded in.
+
+Review pass (main session): the original's photography archive is 182 real film photographs, while the rebuild had 48 flat painted frames, so the drawer is now 182 locally rendered film frames led by a landscape black-and-white print as in the original. The filter "People" is renamed "Portraits" to match. The colour frames are white-balanced toward neutral and given a little more colour and contrast; they are still a touch hazier than the original's bright daylight film.
