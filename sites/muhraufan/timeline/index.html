@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Earlier sightings — Your Studio</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script src="../js/head.js"></script>
+<link rel="stylesheet" href="../css/site.css">
+<style>
+  .tl-back { display: inline-block; margin-bottom: 40px; color: var(--text); font-weight: 500; text-decoration: underline dashed #C8DDD4; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .tl-list { list-style: none; display: grid; gap: 40px; margin-top: 24px; }
+  .tl-item { display: grid; grid-template-columns: 200px 1fr; gap: 28px; align-items: center; scroll-margin-top: 80px; }
+  .tl-item img { width: 200px; aspect-ratio: 4 / 3.3; display: block; padding: 6px; background: #fbf8f1; rotate: var(--r); box-shadow: 0 1px 1px rgba(42,36,24,.1), 0 8px 18px -8px rgba(42,36,24,.3);
+    -webkit-mask: radial-gradient(circle at 3px 3px, transparent 1.7px, #000 2px) -3px -3px / 6px 6px round, linear-gradient(#000 0 0) 3px 3px / calc(100% - 6px) calc(100% - 6px) no-repeat;
+            mask: radial-gradient(circle at 3px 3px, transparent 1.7px, #000 2px) -3px -3px / 6px 6px round, linear-gradient(#000 0 0) 3px 3px / calc(100% - 6px) calc(100% - 6px) no-repeat; }
+  [data-theme="dark"] .tl-item img { background: #ebe2d1; }
+  .tl-item:target img { outline: 2px dashed var(--text); outline-offset: 6px; }
+  .tl-name { color: var(--text); font-weight: 500; } .tl-meta { color: var(--pg-cap); }
+  @media (max-width: 600px) { .tl-item { grid-template-columns: 1fr; } .tl-item img { width: 100%; } }
+</style>
+</head>
+<body class="minimal pc">
+  <main class="m-page">
+    <a class="tl-back" href="../">← Back</a>
+    <h1 class="m-experiment-label">Earlier sightings</h1>
+    <p class="m-bio">Every place the studio has been spotted lately, newest first, drawn into the pop-up book.</p>
+    <ol class="tl-list"></ol>
+  </main>
+  <script src="../js/scenes.js"></script><script src="../js/places.js"></script>
+  <script>
+  (function () {
+    var L = document.documentElement.getAttribute('data-tod') || 'midday', list = document.querySelector('.tl-list');
+    Scenes.all().forEach(function (p, i) { var li = document.createElement('li'); li.className = 'tl-item'; li.id = p.id;
+      li.innerHTML = '<img alt="" style="--r:' + (i % 2 ? 1.4 : -1.6) + 'deg"><div><div class="tl-name">' + p.name.en + '</div><div class="tl-meta">' + p.area.en + ' · ' +
+        new Date(p.seenAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) + (p.with && p.with.length ? ' · with ' + p.with.join(', ') : '') + '</div></div>';
+      list.appendChild(li); setTimeout(function () { li.querySelector('img').src = Scenes.stamp(p, L, 200, 165); }, i * 40); });
+    if (location.hash) setTimeout(function () { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }, 600);
+  })();
+  </script>
+</body>
+</html>

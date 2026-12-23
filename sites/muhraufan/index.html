@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Studio</title>
+  <meta name="description" content="Your Studio — a small product design studio that also keeps a pop-up book of the places it gets spotted.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="js/head.js"></script>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body class="minimal pc">
+  <a class="m-skip-link" href="#main-content">Skip to content</a>
+  <main class="m-page" id="main-content">
+    <div class="m-top-controls">
+      <button class="m-lang-toggle" type="button" aria-label="Toggle language">JA</button>
+      <div class="pc-light"><button type="button" class="pc-light-btn" id="pc-light-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="pc-light-menu"><time class="pc-light-time"></time><span class="pc-light-sep" aria-hidden="true">&middot;</span><span class="pc-light-greet"></span><svg class="pc-light-chev" width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1.1 1.1 4.5 4.9 7.9 1.1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="pc-light-menu" id="pc-light-menu" role="menu" hidden><div class="pc-light-label" role="presentation">Change the light</div><button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-light="auto"><span class="pc-li-name"></span><span class="pc-li-note"></span><svg class="pc-li-check" width="11" height="9" viewBox="0 0 11 9" aria-hidden="true"><path d="M1.2 4.7 4.1 7.5 9.8 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-light="morning"><span class="pc-li-name"></span><span class="pc-li-note"></span><svg class="pc-li-check" width="11" height="9" viewBox="0 0 11 9" aria-hidden="true"><path d="M1.2 4.7 4.1 7.5 9.8 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-light="midday"><span class="pc-li-name"></span><span class="pc-li-note"></span><svg class="pc-li-check" width="11" height="9" viewBox="0 0 11 9" aria-hidden="true"><path d="M1.2 4.7 4.1 7.5 9.8 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-light="golden"><span class="pc-li-name"></span><span class="pc-li-note"></span><svg class="pc-li-check" width="11" height="9" viewBox="0 0 11 9" aria-hidden="true"><path d="M1.2 4.7 4.1 7.5 9.8 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-light="night"><span class="pc-li-name"></span><span class="pc-li-note"></span><svg class="pc-li-check" width="11" height="9" viewBox="0 0 11 9" aria-hidden="true"><path d="M1.2 4.7 4.1 7.5 9.8 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+    </div>
+    <header class="m-header">
+      <div class="m-avatar-picker" role="group" aria-label="Choose a side of Your Studio">
+        <button class="m-avatar-card is-active" type="button" data-profile="design" aria-label="Show the design side" aria-pressed="true"><img class="m-avatar" src="assets/avatar-design.svg" width="70" height="70" alt="Illustrated studio mascot in a yellow beanie" decoding="async"></button>
+        <button class="m-avatar-card" type="button" data-profile="photography" aria-label="Show the photography side" aria-pressed="false"><img class="m-avatar" src="assets/avatar-camera.svg" width="70" height="70" alt="Illustrated studio mascot holding a film camera" decoding="async"></button>
+      </div>
+      <span class="pc-persona-hint" aria-hidden="true"></span>
+      <h1 class="lang-stack m-name pc-sr"><span class="lang-layer" lang="en">Your Studio</span><span class="lang-layer" lang="ja">ユア・スタジオ</span></h1>
+    </header>
+
+    <section class="pc-hero" aria-label="Where Your Studio is">
+      <figure class="ls has-stamps pb" id="last-seen">
+        <div class="pc-card">
+          <div class="pc-inner">
+            <div class="pc-face pc-front"><div class="ls-scene"><canvas></canvas></div><div class="pb-stage"></div><div class="pc-print" aria-hidden="true"><div class="pc-under pc-under-2"></div><div class="pc-under pc-under-1"></div><div class="pc-print-frame pc-next"><img alt="" decoding="async"></div><div class="pc-print-frame pc-top"><img alt="" decoding="async"></div></div></div>
+            <form class="pc-face pc-back is-away" id="pc-back" novalidate aria-label="Leave a note for Your Studio">
+              <canvas class="pc-paper" aria-hidden="true"></canvas>
+              <div class="pc-left">
+                <div class="pc-head"><span class="pc-label">Guest card</span><span class="pc-title">Thanks for dropping by! —Your Studio</span></div>
+                <label class="pc-field pc-msg"><span class="pc-flabel">Message</span><textarea name="message" rows="2" maxlength="60" placeholder="Write us a line"></textarea></label>
+                <div class="pc-field pc-sig" data-label="Signature"><span class="pc-flabel">Signature</span><canvas role="img" aria-label="Signature"></canvas><span class="pc-sig-hint" aria-hidden="true">Sign here</span><button type="button" class="pc-clear">Clear</button></div>
+                <label class="pc-field pc-from"><span class="pc-flabel">From</span><span class="pc-row"><input name="name" autocomplete="off" maxlength="40" placeholder="Your name" enterkeyhint="send"></span></label>
+              </div>
+              <div class="pc-rule" aria-hidden="true"><span class="pc-credit">Last spotted · Kiln &amp; Kettle · Harbour Row</span></div>
+              <div class="pc-right">
+                <div class="pc-stamp" aria-hidden="true"><canvas></canvas></div>
+                <svg class="pc-postmark" viewBox="0 0 150 80" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="40" cy="40" r="23" fill="none" stroke="currentColor" stroke-width="1"/><text x="40" y="44" text-anchor="middle" font-size="9" fill="currentColor" font-family="Georgia, serif">POSTED</text><path d="M74 26c12-6 24 6 36 0s24-6 36 0M74 40c12-6 24 6 36 0s24-6 36 0M74 54c12-6 24 6 36 0s24-6 36 0" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                <div class="pc-addr" aria-hidden="true"><span><span class="pc-to">To</span><span class="pc-to-name">Your Studio</span></span></div>
+                <div class="pc-actions"><button type="button" class="pc-btn pc-close">Close</button><button type="submit" class="pc-btn pc-post" disabled>Post it</button></div>
+              </div>
+            </form>
+          </div>
+        </div>
+        <figcaption class="ls-caption"><span class="pc-cap-scene"><span class="ls-where"><span class="ls-pre"></span><a class="ls-who m-name-hover m-highlight" href="#main-content"><span class="m-name-prefix">Your </span><span class="m-name-core">Studio</span><span class="m-name-suffix"> crew</span></a><span class="ls-post"></span></span> <span><span class="ls-dot">&middot;</span> <time></time></span></span><span class="pc-cap-photo"><span class="pc-shot"><span class="pc-shot-pre">Last shot by </span><a class="ls-who2 m-name-hover m-highlight" href="#main-content"><span class="m-name-prefix">Your </span><span class="m-name-core">Studio</span><span class="m-name-suffix"> crew</span></a><span class="pc-shot-post"></span></span> <span><span class="ls-dot">&middot;</span> <span class="pc-shot-title"></span></span> <span class="pc-shuffle-wrap"><span class="ls-dot">&middot;</span> <button type="button" class="pc-shuffle">Shuffle</button></span><span class="pc-sr pc-live" aria-live="polite"></span></span> <span class="pc-tl-wrap"><span class="ls-dot">&middot;</span> <a class="pc-tl" href="timeline/">Earlier sightings</a></span> <span class="pc-note-wrap"><span class="ls-dot">&middot;</span> <button type="button" class="pc-note" aria-controls="pc-back" aria-expanded="false">Write a note</button><span class="pc-thanks" aria-live="polite"></span></span></figcaption>
+        <nav class="pc-stamps" aria-label="Earlier places"></nav>
+      </figure>
+      <svg class="pc-steps" aria-hidden="true"></svg>
+    </section>
+
+    <div class="m-profile-panel is-active" data-profile-panel="design">
+      <p class="lang-stack m-bio">
+        <span class="lang-layer" lang="en">We're a harbour-town product studio, currently making calm tools for small teams with the crew at <a href="#main-content" class="m-highlight">Northfold</a>. Over the past ten years, we've shaped products for people in many places at <span class="m-logos"><a href="#main-content" class="m-logo" aria-label="Tidewell"><span class="m-logo-face"><img src="assets/logos/tidewell.svg" alt="" width="22" height="22"></span><span class="m-logo-name" aria-hidden="true">Tidewell</span></a><a href="#main-content" class="m-logo" aria-label="Pebblepost"><span class="m-logo-face"><img src="assets/logos/pebblepost.svg" alt="" width="22" height="22"></span><span class="m-logo-name" aria-hidden="true">Pebblepost</span></a><a href="#main-content" class="m-logo" aria-label="Quillfold"><span class="m-logo-face"><img src="assets/logos/quillfold.svg" alt="" width="22" height="22"></span><span class="m-logo-name" aria-hidden="true">Quillfold</span></a><a href="#main-content" class="m-logo" aria-label="Marrow &amp; Moss"><span class="m-logo-face"><img src="assets/logos/marrow.svg" alt="" width="22" height="22"></span><span class="m-logo-name" aria-hidden="true">Marrow &amp; Moss</span></a></span>. These days, we're sketching with AI to close the gap between design and code as we grow into a design-engineering studio.</span>
+        <span class="lang-layer" lang="ja">港町の小さなプロダクトスタジオです。いまは<a href="#main-content" class="m-highlight">ノースフォールド</a>の仲間と、小さなチームのための穏やかな道具をつくっています。この十年、<span class="m-logos"><a href="#main-content" class="m-logo" aria-label="Tidewell"><span class="m-logo-face"><img src="assets/logos/tidewell.svg" alt="" width="22" height="22"></span><span class="m-logo-name" aria-hidden="true">Tidewell</span></a><a href="#main-content" class="m-logo" aria-label="Pebblepost"><span class="m-logo-face"><img src="assets/logos/pebblepost.svg" alt="" width="22" height="22"></span><span class="m-logo-name" aria-hidden="true">Pebblepost</span></a><a href="#main-content" class="m-logo" aria-label="Quillfold"><span class="m-logo-face"><img src="assets/logos/quillfold.svg" alt="" width="22" height="22"></span><span class="m-logo-name" aria-hidden="true">Quillfold</span></a><a href="#main-content" class="m-logo" aria-label="Marrow &amp; Moss"><span class="m-logo-face"><img src="assets/logos/marrow.svg" alt="" width="22" height="22"></span><span class="m-logo-name" aria-hidden="true">Marrow &amp; Moss</span></a></span>で、いろいろな場所の人が使うプロダクトをかたちにしてきました。最近はAIでスケッチしながら、デザインとコードのあいだを埋めています。目指すのは、デザインエンジニアリングのスタジオです。</span>
+      </p>
+      <section class="m-experiment-section" aria-labelledby="experiments-heading">
+        <div class="m-section-copy">
+          <h2 class="lang-stack m-experiment-label" id="experiments-heading"><span class="lang-layer" lang="en">Making tools that feel like toys</span><span class="lang-layer" lang="ja">おもちゃみたいな道具づくり</span></h2>
+          <p class="lang-stack m-bio"><span class="lang-layer" lang="en">Little apps we design and build in-house, just because we like to.</span><span class="lang-layer" lang="ja">自分たちでデザインして、自分たちでつくる小さなアプリ。好きだからつくっています。</span></p>
+        </div>
+        <a class="pke" href="apps/" data-pke>
+          <span class="pke-mat" aria-hidden="true"></span>
+          <span class="pke-pack" aria-hidden="true"><img src="assets/sticker-pack.svg" width="560" height="860" alt="" decoding="async" draggable="false"></span>
+          <span class="pke-cue"><span class="lang-stack"><span class="lang-layer" lang="en">Tear it open</span><span class="lang-layer" lang="ja">開けてみて</span></span><svg class="pke-arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M4.2 9.8 9.8 4.2M5.4 4.2h4.4v4.4"/></svg></span>
+          <span class="pke-print" aria-hidden="true">Self-healing mat · stickers only</span>
+        </a>
+        <ul class="pke-sr">
+          <li><a href="apps/#tidy-day">Tidy Day</a></li><li><a href="apps/#skyline">Skyline</a></li><li><a href="apps/#clatter">Clatter</a></li><li><a href="apps/#dustbot">Dustbot</a></li><li><a href="apps/#burrow">Burrow</a></li><li><a href="apps/#shelfie">Shelfie</a></li><li><a href="apps/#ink-kit">Ink Kit</a></li><li><a href="apps/#line-map">Line Map</a></li><li><a href="apps/#shipyard">The Sunday Shipyard</a></li>
+        </ul>
+      </section>
+      <section class="twp" id="twp" data-twp aria-labelledby="twp-heading">
+        <h2 class="lang-stack m-experiment-label twp-label" id="twp-heading"><span class="lang-layer" lang="en">Helping you ship yours</span><span class="lang-layer" lang="ja">あなたのアプリを世に出すお手伝い</span></h2>
+        <div class="twp-body">
+          <div class="twp-copy">
+            <p class="lang-stack m-bio twp-text">
+              <span class="lang-layer" lang="en">Everything those apps taught us is now <a href="#twp">The Sunday Shipyard</a>, a step-by-step course for designing your first app with your own taste and building it with AI. By the last lesson, there’s an app with <mark class="twp-mark">your name on it</mark>.</span>
+              <span class="lang-layer" lang="ja">あのアプリたちから学んだことを<a href="#twp">The Sunday Shipyard</a>にまとめました。自分の感性でデザインして、AIと一緒につくる、はじめてのアプリづくりのコースです。最後のレッスンには、<mark class="twp-mark">あなたの名前のついたアプリ</mark>があります。</span>
+            </p>
+            <p class="twp-meta"><svg class="twp-logo" viewBox="0 0 34 34" aria-hidden="true"><rect x="4" y="5" width="26" height="25" rx="7" fill="#FFC629" transform="rotate(-6 17 17)"/><path class="twp-logo-ink" d="M9 22c3-1 5-6 8-6s4 4 7 3 3-6 3-6M10 11l4 2M22 9l-1 4" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg><span class="twp-meta-text"><a class="twp-link" href="#twp"><span>sundayshipyard.club</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4.2 9.8 9.8 4.2M5.4 4.2h4.4v4.4"/></svg></a><span class="twp-count"><span class="lang-stack"><span class="lang-layer" lang="en">A small crew is shipping a first app</span><span class="lang-layer" lang="ja">小さな仲間たちが、はじめてのアプリをつくっています</span></span></span></span></p>
+          </div>
+          <div class="twp-side">
+            <label class="twp-sticker">
+              <svg class="twp-sticker-icon" viewBox="0 0 52 52" aria-hidden="true"><g transform="rotate(-7 26 26)"><rect x="6" y="6" width="40" height="40" rx="11" fill="#fff" stroke="#e7e2d6" stroke-width="1"/><rect x="10" y="10" width="32" height="32" rx="8" fill="#FFC629"/><path d="M15 33c4-2 6-9 11-9s5 6 10 4" fill="none" stroke="#17150F" stroke-width="1.8" stroke-linecap="round"/><circle cx="20" cy="18" r="2.2" fill="#17150F"/><path d="M34 14l4 4M38 14l-4 4" stroke="#E2503A" stroke-width="1.8" stroke-linecap="round"/></g></svg>
+              <span class="twp-sticker-meta"><input class="twp-name" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Nameless, so far" data-ph-en="Nameless, so far" data-ph-ja="名前はまだない" aria-label="Name your app" data-label-en="Name your app" data-label-ja="アプリの名前"><span class="twp-sticker-by"><span class="lang-stack"><span class="lang-layer" lang="en">made by you · coming soon</span><span class="lang-layer" lang="ja">作者：あなた・もうすぐ</span></span></span></span>
+              <span class="twp-sticker-get" aria-hidden="true"><span class="lang-stack"><span class="lang-layer" lang="en">Get</span><span class="lang-layer" lang="ja">入手</span></span></span>
+            </label>
+            <div class="twp-slot">
+              <p class="twp-hint" aria-hidden="true"><svg class="twp-hint-arrow" viewBox="0 0 30 27"><path class="twp-draw" pathLength="1" d="M27 22C18 24 9 20 6 6"/><path class="twp-draw twp-draw-head" pathLength="1" d="M2.5 10.5 6 5.5l4.2 4"/></svg><span><span class="lang-stack"><span class="lang-layer" lang="en">Name it here</span><span class="lang-layer" lang="ja">名前をつけてみて</span></span></span></p>
+              <div class="twp-cta" inert>
+                <p class="twp-cta-line"><span class="lang-stack"><span class="lang-layer" lang="en">Lovely. Let’s ship <b class="twp-cta-name"></b> together.</span><span class="lang-layer" lang="ja">いいね。<b class="twp-cta-name"></b>を一緒に出そう。</span></span></p>
+                <a class="twp-cta-btn" href="#twp"><span class="lang-stack"><span class="lang-layer" lang="en">Join The Sunday Shipyard</span><span class="lang-layer" lang="ja">The Sunday Shipyardに参加</span></span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4.2 9.8 9.8 4.2M5.4 4.2h4.4v4.4"/></svg></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="vn" data-notes aria-labelledby="notes-heading">
+        <div class="vn-head"><h2 class="lang-stack m-experiment-label vn-label" id="notes-heading"><span class="lang-layer" lang="en">Notes left behind</span><span class="lang-layer" lang="ja">置いていかれたひとこと</span></h2></div>
+        <p class="lang-stack m-bio vn-intro"><span class="lang-layer" lang="en">Scribbled on the back of the postcard by people passing through.</span><span class="lang-layer" lang="ja">通りがかった人が、ポストカードの裏に書いてくれました。</span></p>
+        <div class="vn-stage" aria-busy="true">
+          <div class="vn-fan">
+            <div class="gc gc-skel" aria-hidden="true"></div><div class="gc gc-skel" aria-hidden="true"></div><div class="gc gc-skel" aria-hidden="true"></div>
+            <a class="vn-more" href="cards/"><span class="vn-pile" aria-hidden="true"><i></i><i></i><i></i></span><span class="vn-more-label" aria-hidden="true"><strong class="vn-n is-wait"></strong><span class="vn-more-sub">See all</span></span></a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="m-profile-panel m-photo-profile" data-profile-panel="photography" hidden>
+      <p class="lang-stack m-bio m-photo-intro">
+        <span class="lang-layer" lang="en">Between projects we shoot film: slow walks, ordinary corners, the way light sits on things. We've stapled together two small zines and pinned up a few shows on the studio wall. We share whole rolls in <a href="#main-content" class="m-link">our journal</a>, swap negatives at <a href="#main-content" class="m-link">a tiny film club</a>, and keep the rest in <a href="#main-content" class="m-link">the drawer</a>.</span>
+        <span class="lang-layer" lang="ja">仕事の合間に、フィルムで写真を撮っています。ゆっくり歩いて、なんでもない角や、ものにあたる光を撮ります。小さなZINEを2冊つくり、スタジオの壁で何度か展示もしました。ロールまるごとを<a href="#main-content" class="m-link">ジャーナル</a>で、ネガの交換は<a href="#main-content" class="m-link">小さなフィルム部</a>で、残りは<a href="#main-content" class="m-link">引き出し</a>にしまってあります。</span>
+      </p>
+      <section class="m-photo-work" aria-labelledby="photography-heading">
+        <div class="m-photo-heading">
+          <h2 class="lang-stack m-experiment-label" id="photography-heading"><span class="lang-layer" lang="en">From the film drawer</span><span class="lang-layer" lang="ja">フィルムの引き出しから</span></h2>
+          <p class="lang-stack m-photo-note"><span class="lang-layer" lang="en">Photography archive · 48 frames.</span><span class="lang-layer" lang="ja">写真アーカイブ・48枚</span></p>
+        </div>
+        <div class="m-photo-filters" role="group" aria-label="Filter photographs">
+          <button class="m-photo-filter is-active" type="button" data-photo-filter="all" aria-pressed="true">All</button>
+          <button class="m-photo-filter" type="button" data-photo-filter="people" aria-pressed="false">People</button>
+          <button class="m-photo-filter" type="button" data-photo-filter="everyday" aria-pressed="false">Everyday</button>
+          <button class="m-photo-filter" type="button" data-photo-filter="landscapes" aria-pressed="false">Landscapes</button>
+        </div>
+        <div class="m-photo-grid" aria-label="Photography gallery"></div>
+      </section>
+    </div>
+    <div class="m-spacer"></div>
+    <footer class="m-footer">
+      <span class="m-footer-left"><a href="mailto:hello@yourstudio.example" class="m-link">Email</a><span class="m-dot">&middot;</span><a href="#main-content" class="m-link">Twitter</a><span class="m-dot">&middot;</span><a href="#main-content" class="m-link">LinkedIn</a></span>
+      <button type="button" class="m-sound" aria-pressed="true" title="Turn sound off"><svg class="m-sound-ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5.2h2.2L7.4 2.6v8.8L4.2 8.8H2z" fill="currentColor"/><path class="m-sound-waves" d="M9.4 4.8c.8.7.8 3.7 0 4.4M11 3.4c1.7 1.6 1.7 5.6 0 7.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path class="m-sound-x" d="M9.4 5.2 12.2 8M12.2 5.2 9.4 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><span class="m-sound-name">Sound</span><span class="m-sound-state" aria-hidden="true">on</span></button>
+    </footer>
+  </main>
+  <canvas id="confetti-canvas"></canvas>
+  <div class="m-photo-viewer" hidden><div class="m-photo-viewer-backdrop"></div><img class="m-photo-viewer-image" alt=""><div class="m-photo-viewer-controls"><span class="m-photo-viewer-count"></span><button type="button" class="m-photo-viewer-close" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div></div>
+  <script src="js/scenes.js"></script>
+  <script src="js/places.js"></script>
+  <script src="js/cover.js"></script>
+  <script src="js/photos.js"></script>
+  <script src="js/hero.js"></script>
+  <script src="js/page.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apps — Your Studio</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script src="../js/head.js"></script>
+<link rel="stylesheet" href="../css/site.css">
+<style>
+  html, body { height: 100%; }
+  body.apps { margin: 0; background: #1d6b52; color: #fff; overflow: hidden; font-size: 13px; letter-spacing: 1px; }
+  .apps-mat { position: fixed; inset: 0; background-color: #1d6b52; background-image: radial-gradient(110% 85% at 20% 10%, rgba(255,255,255,.12), transparent 58%), radial-gradient(140% 120% at 50% 45%, transparent 55%, rgba(0,0,0,.26)),
+    linear-gradient(rgba(217,242,225,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(217,242,225,.22) 1px, transparent 1px), linear-gradient(rgba(217,242,225,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(217,242,225,.08) 1px, transparent 1px);
+    background-size: auto, auto, 80px 80px, 80px 80px, 16px 16px, 16px 16px; }
+  .apps-back { position: fixed; left: 24px; top: 24px; z-index: 5; color: #fffdf8; font-weight: 600; font-size: 12px; text-decoration: none; padding: 8px 12px; border-radius: 99px; background: rgba(0,0,0,.18); }
+  .apps-pack { position: fixed; left: 50%; top: 48%; translate: -50% -48%; aspect-ratio: 560 / 860; transform-origin: 50% 48%; rotate: -5deg; cursor: pointer; }
+  .apps-pack img { width: 100%; height: 100%; display: block; filter: drop-shadow(10px 22px 22px rgba(0,25,15,.5)); }
+  .apps-pack.is-torn { transition: opacity .4s ease .5s, translate .7s cubic-bezier(.3,0,.1,1); translate: -50% -140%; opacity: 0; pointer-events: none; }
+  .apps-grid { position: fixed; inset: 0; display: grid; place-content: center; grid-template-columns: repeat(3, 132px); gap: 22px 26px; pointer-events: none; }
+  .apps-st { pointer-events: auto; display: grid; justify-items: center; gap: 10px; text-decoration: none; color: #fffdf8; opacity: 0; scale: .6; translate: 0 -40px; rotate: var(--r);
+    transition: opacity .3s ease, scale .6s var(--spring, cubic-bezier(.2,1.4,.4,1)), translate .6s cubic-bezier(.2,1.2,.3,1); }
+  .apps-st i { width: 92px; height: 92px; border-radius: 26px; background: #fff; padding: 7px; box-shadow: 0 6px 14px rgba(0,25,15,.4); display: grid; place-items: center; transition: transform .2s cubic-bezier(.23,1,.32,1); }
+  .apps-st i b { width: 100%; height: 100%; border-radius: 20px; display: grid; place-items: center; font: 800 30px Gabarito, sans-serif; color: #fff; }
+  .apps-st span { font-weight: 600; font-size: 12px; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .apps-st:hover i { transform: translateY(-4px) rotate(-3deg) scale(1.05); }
+  body.is-open .apps-st { opacity: 1; scale: 1; translate: 0 0; }
+  .apps-hint { position: fixed; left: 0; right: 0; bottom: 28px; text-align: center; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: rgba(217,242,225,.7); }
+</style>
+</head>
+<body class="apps">
+  <div class="apps-mat"></div>
+  <a class="apps-back" href="../">← Back to Your Studio</a>
+  <div class="apps-pack" role="button" tabindex="0" aria-label="Tear the sticker pack open"><img src="../assets/sticker-pack.svg" alt="A sealed sticker pack of the studio's apps"></div>
+  <nav class="apps-grid" aria-label="Apps"></nav>
+  <p class="apps-hint">Tap the pack to tear it open</p>
+  <script>
+  (function () {
+    var APPS = [['Tidy Day', '#2f6f73', '☀'], ['Skyline', '#26355e', '☾'], ['Clatter', '#2b2c30', '⌨'], ['Dustbot', '#ffc629', '◉'], ['Burrow', '#5f8a52', '❦'], ['Shelfie', '#e2503a', '▤'], ['Ink Kit', '#7ab0d8', '✎'], ['Line Map', '#3f7fc0', '⌇'], ['Shipyard', '#17150f', '⚓']];
+    var W = document.documentElement.clientWidth, H = innerHeight, pw = Math.min(400, W * .72, H * .68 / 1.46), pack = document.querySelector('.apps-pack'), grid = document.querySelector('.apps-grid');
+    pack.style.width = pw * 1.4 + 'px';
+    grid.innerHTML = APPS.map(function (a, i) { return '<a class="apps-st" href="#' + a[0].toLowerCase().replace(/ /g, '-') + '" style="--r:' + ((i * 37 % 9) - 4) + 'deg;transition-delay:' + (.55 + i * .05) + 's"><i><b style="background:' + a[1] + '">' + a[2] + '</b></i><span>' + a[0] + '</span></a>'; }).join('');
+    function tear() { if (document.body.classList.contains('is-open')) return; pack.classList.add('is-torn'); document.body.classList.add('is-open'); document.querySelector('.apps-hint').textContent = 'Nine little apps, made in the studio'; }
+    pack.addEventListener('click', tear); pack.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') tear(); });
+    if (location.hash === '#open') setTimeout(tear, 450);
+  })();
+  </script>
+</body>
+</html>

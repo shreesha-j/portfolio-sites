@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notes left behind — Your Studio</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script src="../js/head.js"></script>
+<link rel="stylesheet" href="../css/site.css">
+<style>
+  .cw-back { display: inline-block; margin-bottom: 40px; color: var(--text); font-weight: 500; text-decoration: underline dashed #C8DDD4; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .cw { --pc-paper: #f3ebdd; --pc-ink: #2a2827; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 22px; margin-top: 28px; }
+  [data-theme="dark"] .cw { --pc-paper: #2a231c; --pc-ink: #f0e3cb; }
+  .cw-card { aspect-ratio: 4 / 3; border-radius: 5px; background: var(--pc-paper); color: var(--pc-ink); padding: 14px 16px; display: grid; grid-template-rows: auto 1fr auto; rotate: var(--r);
+    box-shadow: 0 0 0 .5px rgba(42,36,24,.08), 0 1px 2px rgba(42,36,24,.06), 0 10px 22px -12px rgba(42,36,24,.22); transition: transform .3s var(--ease-folder-close); }
+  .cw-card:hover { transform: translateY(-5px); }
+  .cw-msg { font-family: 'Bradley Hand', 'Segoe Print', cursive; font-size: 17px; line-height: 1.5; letter-spacing: 0; }
+  .cw-from { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; }
+  .cw-card svg { height: 36px; width: auto; align-self: end; }
+</style>
+</head>
+<body class="minimal pc">
+  <main class="m-page">
+    <a class="cw-back" href="../">← Back</a>
+    <h1 class="m-experiment-label">Notes left behind</h1>
+    <p class="m-bio">Scribbled on the back of the postcard by people passing through.</p>
+    <div class="cw"></div>
+  </main>
+  <script>
+  (function () {
+    var NOTES = [['love the little book, I opened it four times', 'Ines'], ['hello from a rainy morning!', ''], ['the post box hopped :)', 'Kofi'], ['came for the stickers, stayed for the clouds', 'Mara'], ['made my lunch break', 'Theo'], ['the ferris wheel at night!!', 'Lu'],
+      ['say hi to the barista', 'Sam'], ['tiny, careful, lovely', ''], ['I named my app Pebble', 'Ravi'], ['more places please', 'June'], ['good morning from the tram', 'Abe'], ['wrote this on my phone with my thumb', 'Ola']];
+    var SIG = ['M4 30c6-14 12-20 16-12s-6 16 2 10 10-18 16-8 2 12 10 4 8-10 14-2', 'M6 26c10 0 8-16 18-16s-4 22 6 18 8-14 14-10', 'M4 24c4-10 10-14 12-6 1 6-8 8-2 10s12-16 18-12-2 14 6 10'];
+    var mine = []; try { mine = JSON.parse(localStorage.getItem('ys-notes') || '[]').map(function (e) { return [e.message, e.name]; }); } catch (e) {}
+    var esc = function (s) { return String(s || '').replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+    document.querySelector('.cw').innerHTML = mine.concat(NOTES).map(function (n, i) { return '<div class="cw-card" style="--r:' + ((i * 53 % 7) - 3) * .5 + 'deg"><div class="cw-msg">' + esc(n[0]) + '</div><svg viewBox="0 0 60 36"><path d="' + SIG[i % 3] + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><div class="cw-from">From ' + esc(n[1] || 'Anonymous') + '</div></div>'; }).join('');
+  })();
+  </script>
+</body>
+</html>
