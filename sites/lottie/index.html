@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Studio — Independent Creative Studio</title>
+<meta name="description" content="Your Studio is a small creative practice making bright brand worlds, campaigns and digital experiences.">
+<link rel="preload" href="assets/fonts/Mohave_600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/Mohave_500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="mk-swirl" viewBox="0 0 100 100"><path fill="#3a1a14" d="M30 20h40a18 18 0 0 1 0 36H44a6 6 0 0 0 0 12h34v12H38a18 18 0 0 1 0-36h26a6 6 0 0 0 0-12H30z"/></symbol>
+  <symbol id="mk-sprout" viewBox="0 0 100 100"><circle cx="50" cy="26" r="10" fill="#1f4d14"/><path fill="#1f4d14" d="M48 82C30 82 22 70 22 52c0-6 2-12 4-15 12 4 22 14 22 30zM52 82c18 0 26-12 26-30 0-6-2-12-4-15-12 4-22 14-22 30z"/></symbol>
+  <symbol id="mk-zig" viewBox="0 0 100 100"><path fill="#1f4d14" d="M20 78V22h16l28 34V22h16v56H64L36 44v34z"/></symbol>
+  <symbol id="mk-clover" viewBox="0 0 100 100"><g fill="#3a1a14"><circle cx="36" cy="36" r="15"/><circle cx="64" cy="36" r="15"/><circle cx="36" cy="64" r="15"/><circle cx="64" cy="64" r="15"/></g><path fill="#ffffff" opacity=".0" d="M0 0"/></symbol>
+  <symbol id="mk-spark" viewBox="0 0 100 100"><path fill="#ff5a1f" d="M24 26h52L66 50l10 24H24l10-24z"/><path fill="#a8bfff" d="M50 36c2 8 5 11 13 14-8 3-11 6-13 14-2-8-5-11-13-14 8-3 11-6 13-14z"/></symbol>
+ </defs>
+</svg>
+
+<div id="cursor" aria-hidden="true"><svg viewBox="0 0 100 100" width="40" height="40"><path d="M 50 0 C 57 34 66 43 100 50 C 66 57 57 66 50 100 C 43 66 34 57 0 50 C 34 43 43 34 50 0 Z"/></svg></div>
+<canvas id="trail" aria-hidden="true"></canvas>
+
+<header id="top">
+ <a class="logo-mark" href="#hero" aria-label="Your Studio home"><svg class="wm" viewBox="0 0 3769 1000" preserveAspectRatio="none" aria-hidden="true"><path fill-rule="evenodd" d="M25 911Q25 855 41.0 794.5Q57 734 79 734Q83 734 162.0 761.0Q241 788 281.0 788.0Q321 788 333.0 779.5Q345 771 345.0 755.0Q345 739 323.0 726.5Q301 714 268.0 704.5Q235 695 196.5 677.0Q158 659 125.0 637.0Q92 615 70.0 574.5Q48 534 48 482Q48 260 313 260Q412 260 484.0 272.5Q556 285 585.5 300.5Q615 316 615 331Q615 383 590.5 443.0Q566 503 543 503Q539 503 517 494Q451 465 407.5 465.0Q364 465 348.5 473.0Q333 481 333.0 497.5Q333 514 355.0 524.5Q377 535 409.5 543.5Q442 552 480.5 569.5Q519 587 552.0 610.5Q585 634 607.0 677.0Q629 720 629 777Q629 837 598 886Q579 916 549.0 938.0Q519 960 465.5 974.5Q412 989 327.5 989.0Q243 989 167.0 975.0Q91 961 58.0 944.0Q25 927 25 911Z M822 956V526H683Q672 526 664.0 498.0Q656 470 656.0 414.5Q656 359 668.0 314.5Q680 270 700 270H1241Q1256 270 1261.5 298.0Q1267 326 1267.0 379.0Q1267 432 1256.0 479.0Q1245 526 1226 526H1101V956Q1101 967 1039.5 973.5Q978 980 916.5 980.0Q855 980 838.5 974.5Q822 969 822 956Z M1309 701V334Q1309 309 1365.5 289.0Q1422 269 1497 269Q1557 269 1575 292Q1588 310 1588 323V621Q1588 734 1596.5 770.5Q1605 807 1633.0 807.0Q1661 807 1668.5 771.5Q1676 736 1676 620V334Q1676 309 1732.5 289.0Q1789 269 1863 269Q1926 269 1943 292Q1955 310 1955 323V701Q1955 845 1872.5 916.5Q1790 988 1633.5 988.0Q1477 988 1393.0 916.5Q1309 845 1309 701Z M2336 980H2100Q2051 980 2034.0 973.0Q2017 966 2017 950V319Q2017 293 2039.0 281.5Q2061 270 2115 270H2340Q2532 270 2605.0 345.5Q2678 421 2678.0 620.0Q2678 819 2602.0 899.5Q2526 980 2336 980ZM2328 419Q2304 419 2296 423V827L2334 831Q2364 831 2379.5 783.0Q2395 735 2395.0 617.0Q2395 499 2379.0 459.0Q2363 419 2328 419Z M2996 446V956Q2996 967 2938.5 973.5Q2881 980 2820.5 980.0Q2760 980 2742.5 974.5Q2725 969 2725 956V464Q2725 442 2782.0 421.0Q2839 400 2905 400Q2996 400 2996 446ZM2860.5,-40 C2880.5,62.0 2900.5,86.0 2985.5,110 C2900.5,134.0 2880.5,158.0 2860.5,260 C2840.5,158.0 2820.5,134.0 2735.5,110 C2820.5,86.0 2840.5,62.0 2860.5,-40 Z M3391 989Q3308 989 3248.5 973.5Q3189 958 3139 918Q3038 839 3038 615Q3038 521 3065.5 451.0Q3093 381 3142 340Q3238 260 3391 260Q3470 260 3528.5 274.0Q3587 288 3639 325Q3744 401 3744 615Q3744 807 3649.0 898.0Q3554 989 3391 989ZM3391.0,362.06 C3428.2768,540.5192 3465.5536,582.5096 3623.98,624.5 C3465.5536,666.4904 3428.2768,708.4808 3391.0,886.94 C3353.7232,708.4808 3316.4464,666.4904 3158.02,624.5 C3316.4464,582.5096 3353.7232,540.5192 3391.0,362.06 Z"/></svg></a>
+ <nav id="menu" aria-label="Main">
+  <button class="mt" aria-label="menu"><span class="dot"></span></button>
+  <div class="links"><a href="#hero">home</a><a href="#about">about</a><a href="#projects">projects</a><a href="#services">services</a><a href="#contact">contact</a></div>
+ </nav>
+</header>
+
+<main>
+<section id="hero">
+ <div class="frame">
+  <canvas id="gal" aria-hidden="true"></canvas>
+  <h1 class="hero-wm" aria-label="studio"><svg class="wm" viewBox="0 0 3769 1000" preserveAspectRatio="none" aria-hidden="true"><path fill-rule="evenodd" d="M25 911Q25 855 41.0 794.5Q57 734 79 734Q83 734 162.0 761.0Q241 788 281.0 788.0Q321 788 333.0 779.5Q345 771 345.0 755.0Q345 739 323.0 726.5Q301 714 268.0 704.5Q235 695 196.5 677.0Q158 659 125.0 637.0Q92 615 70.0 574.5Q48 534 48 482Q48 260 313 260Q412 260 484.0 272.5Q556 285 585.5 300.5Q615 316 615 331Q615 383 590.5 443.0Q566 503 543 503Q539 503 517 494Q451 465 407.5 465.0Q364 465 348.5 473.0Q333 481 333.0 497.5Q333 514 355.0 524.5Q377 535 409.5 543.5Q442 552 480.5 569.5Q519 587 552.0 610.5Q585 634 607.0 677.0Q629 720 629 777Q629 837 598 886Q579 916 549.0 938.0Q519 960 465.5 974.5Q412 989 327.5 989.0Q243 989 167.0 975.0Q91 961 58.0 944.0Q25 927 25 911Z M822 956V526H683Q672 526 664.0 498.0Q656 470 656.0 414.5Q656 359 668.0 314.5Q680 270 700 270H1241Q1256 270 1261.5 298.0Q1267 326 1267.0 379.0Q1267 432 1256.0 479.0Q1245 526 1226 526H1101V956Q1101 967 1039.5 973.5Q978 980 916.5 980.0Q855 980 838.5 974.5Q822 969 822 956Z M1309 701V334Q1309 309 1365.5 289.0Q1422 269 1497 269Q1557 269 1575 292Q1588 310 1588 323V621Q1588 734 1596.5 770.5Q1605 807 1633.0 807.0Q1661 807 1668.5 771.5Q1676 736 1676 620V334Q1676 309 1732.5 289.0Q1789 269 1863 269Q1926 269 1943 292Q1955 310 1955 323V701Q1955 845 1872.5 916.5Q1790 988 1633.5 988.0Q1477 988 1393.0 916.5Q1309 845 1309 701Z M2336 980H2100Q2051 980 2034.0 973.0Q2017 966 2017 950V319Q2017 293 2039.0 281.5Q2061 270 2115 270H2340Q2532 270 2605.0 345.5Q2678 421 2678.0 620.0Q2678 819 2602.0 899.5Q2526 980 2336 980ZM2328 419Q2304 419 2296 423V827L2334 831Q2364 831 2379.5 783.0Q2395 735 2395.0 617.0Q2395 499 2379.0 459.0Q2363 419 2328 419Z M2996 446V956Q2996 967 2938.5 973.5Q2881 980 2820.5 980.0Q2760 980 2742.5 974.5Q2725 969 2725 956V464Q2725 442 2782.0 421.0Q2839 400 2905 400Q2996 400 2996 446ZM2860.5,-40 C2880.5,62.0 2900.5,86.0 2985.5,110 C2900.5,134.0 2880.5,158.0 2860.5,260 C2840.5,158.0 2820.5,134.0 2735.5,110 C2820.5,86.0 2840.5,62.0 2860.5,-40 Z M3391 989Q3308 989 3248.5 973.5Q3189 958 3139 918Q3038 839 3038 615Q3038 521 3065.5 451.0Q3093 381 3142 340Q3238 260 3391 260Q3470 260 3528.5 274.0Q3587 288 3639 325Q3744 401 3744 615Q3744 807 3649.0 898.0Q3554 989 3391 989ZM3391.0,362.06 C3428.2768,540.5192 3465.5536,582.5096 3623.98,624.5 C3465.5536,666.4904 3428.2768,708.4808 3391.0,886.94 C3353.7232,708.4808 3316.4464,666.4904 3158.02,624.5 C3316.4464,582.5096 3353.7232,540.5192 3391.0,362.06 Z"/></svg></h1>
+  <div class="stamps">
+   <div class="stamp s-burst"><div class="sway"><svg viewBox="0 0 100 100" class="shape"><polygon points=""/></svg>
+    <svg viewBox="0 0 420 420" class="ring"><defs><path id="ring" d="M 87.05,210 A 122.95,122.95 0 1,1 332.95,210 A 122.95,122.95 0 1,1 87.05,210" transform="rotate(-180 210 210)"/></defs>
+    <text><textPath href="#ring" startOffset="50%" text-anchor="middle">creative studio . creative studio . creative studio . creative studio .</textPath></text></svg></div></div>
+   <div class="stamp s-star"><div class="sway"><svg viewBox="0 0 100 100" class="shape"><polygon points="50.000,4.000 62.343,33.011 93.749,35.785 69.972,56.489 77.038,87.215 50.000,71.000 22.962,87.215 30.028,56.489 6.251,35.785 37.657,33.011"/></svg><span class="stxt">based in lisbon</span></div></div>
+   <a class="stamp s-four" href="#projects"><div class="sway"><svg viewBox="0 0 100 100" class="shape"><path d="M50 3 C55 31 61 40 97 50 C61 60 55 69 50 97 C45 69 39 60 3 50 C39 40 45 31 50 3 Z"/></svg><span class="stxt">selected work</span></div></a>
+   <a class="stamp s-flower" href="#contact"><div class="sway"><svg viewBox="0 0 100 100" class="shape"><path d=""/></svg><span class="stxt spin">hire</span></div></a>
+  </div>
+  <div class="thumbs"><button class="th on" data-i="0" aria-label="show image 1"><img src="assets/img/thumb-1.jpg" alt=""></button><button class="th" data-i="1" aria-label="show image 2"><img src="assets/img/thumb-2.jpg" alt=""></button><button class="th" data-i="2" aria-label="show image 3"><img src="assets/img/thumb-3.jpg" alt=""></button><button class="th" data-i="3" aria-label="show image 4"><img src="assets/img/thumb-4.jpg" alt=""></button><button class="th" data-i="4" aria-label="show image 5"><img src="assets/img/thumb-5.jpg" alt=""></button><button class="th" data-i="5" aria-label="show image 6"><img src="assets/img/thumb-6.jpg" alt=""></button><button class="th" data-i="6" aria-label="show image 7"><img src="assets/img/thumb-7.jpg" alt=""></button><button class="th" data-i="7" aria-label="show image 8"><img src="assets/img/thumb-8.jpg" alt=""></button><button class="th" data-i="8" aria-label="show image 9"><img src="assets/img/thumb-9.jpg" alt=""></button></div>
+ </div>
+</section>
+
+<section id="about">
+ <div class="pink">
+  <svg class="mask" viewBox="0 0 1428 2059" preserveAspectRatio="none" aria-hidden="true"><g><path d=""/></g></svg>
+  <div class="about-in">
+   <p class="about-txt split">Your Studio is a small creative practice working across brand strategy, art direction, marketing, campaigns, content, and design. Our work is bright, culturally tuned, and social-first, with a quick eye for what people are noticing, saving, talking about, and reacting to right now.</p>
+   <div class="sig"><span class="sig-a">Your</span><span class="avatar"><svg viewBox="0 0 100 100" aria-hidden="true"><path d=""/></svg><img src="assets/img/avatar.jpg" alt=""></span><span class="sig-b">Studio</span></div>
+  </div>
+  <div class="ticker-wrap"><div class="ticker"><div class="logo l-pink" data-mark="swirl"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mk-swirl"/></svg></div><div class="logo l-cream" data-mark="sprout"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mk-sprout"/></svg></div><div class="logo l-cream" data-mark="zig"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mk-zig"/></svg></div><div class="logo l-pink" data-mark="clover"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mk-clover"/></svg></div><div class="logo l-blue" data-mark="spark"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mk-spark"/></svg></div><div class="logo l-pink" data-mark="swirl"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mk-swirl"/></svg></div><div class="logo l-cream" data-mark="sprout"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mk-sprout"/></svg></div><div class="logo l-cream" data-mark="zig"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mk-zig"/></svg></div><div class="logo l-pink" data-mark="clover"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mk-clover"/></svg></div><div class="logo l-blue" data-mark="spark"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mk-spark"/></svg></div></div></div>
+ </div>
+</section>
+
+<section id="projects">
+ <div class="ptrack"><div class="pgrid"><div class="pitem"><div class="pst"><svg viewBox="0 0 264 264" aria-hidden="true"><path class="pst-shape" d=""/>
+<defs><path id="arc-Marketing" d="M 82 120 A 52 52 0 0 1 182 120"/></defs>
+<text class="pst-top"><textPath href="#arc-Marketing" startOffset="50%" text-anchor="middle">Marketing</textPath></text>
+<text class="pst-bot" x="132" y="150" text-anchor="middle">Campaign</text></svg></div><a class="pcard" href="projects/fizz-theory.html">
+<div class="pimg"><img src="assets/img/p1.jpg" alt="Fizz Theory cover"></div>
+<div class="prow"><h3>Fizz Theory</h3><span class="btn btn-dark"><span>view project</span></span></div></a></div><div class="pitem"><div class="pst"><svg viewBox="0 0 264 264" aria-hidden="true"><path class="pst-shape" d=""/>
+<defs><path id="arc-Brand" d="M 82 120 A 52 52 0 0 1 182 120"/></defs>
+<text class="pst-top"><textPath href="#arc-Brand" startOffset="50%" text-anchor="middle">Brand</textPath></text>
+<text class="pst-bot" x="132" y="150" text-anchor="middle">Strategy</text></svg></div><a class="pcard" href="projects/sugar-static.html">
+<div class="pimg"><img src="assets/img/p2.jpg" alt="Sugar Static cover"></div>
+<div class="prow"><h3>Sugar Static</h3><span class="btn btn-dark"><span>view project</span></span></div></a></div><div class="pitem"><div class="pst"><svg viewBox="0 0 264 264" aria-hidden="true"><path class="pst-shape" d=""/>
+<defs><path id="arc-Creative" d="M 82 120 A 52 52 0 0 1 182 120"/></defs>
+<text class="pst-top"><textPath href="#arc-Creative" startOffset="50%" text-anchor="middle">Creative</textPath></text>
+<text class="pst-bot" x="132" y="150" text-anchor="middle">Direction</text></svg></div><a class="pcard" href="projects/halo-rinse.html">
+<div class="pimg"><img src="assets/img/p3.jpg" alt="Halo Rinse cover"></div>
+<div class="prow"><h3>Halo Rinse</h3><span class="btn btn-dark"><span>view project</span></span></div></a></div><div class="pitem"><div class="pst"><svg viewBox="0 0 264 264" aria-hidden="true"><path class="pst-shape" d=""/>
+<defs><path id="arc-Digital" d="M 82 120 A 52 52 0 0 1 182 120"/></defs>
+<text class="pst-top"><textPath href="#arc-Digital" startOffset="50%" text-anchor="middle">Digital</textPath></text>
+<text class="pst-bot" x="132" y="150" text-anchor="middle">Experience</text></svg></div><a class="pcard" href="projects/sun-sort-club.html">
+<div class="pimg"><img src="assets/img/p4.jpg" alt="Sun Sort Club cover"></div>
+<div class="prow"><h3>Sun Sort Club</h3><span class="btn btn-dark"><span>view project</span></span></div></a></div><div class="pitem"><div class="pst"><svg viewBox="0 0 264 264" aria-hidden="true"><path class="pst-shape" d=""/>
+<defs><path id="arc-Marketing" d="M 82 120 A 52 52 0 0 1 182 120"/></defs>
+<text class="pst-top"><textPath href="#arc-Marketing" startOffset="50%" text-anchor="middle">Marketing</textPath></text>
+<text class="pst-bot" x="132" y="150" text-anchor="middle">Campaign</text></svg></div><a class="pcard" href="projects/fizz-theory.html">
+<div class="pimg"><img src="assets/img/p1.jpg" alt="Fizz Theory cover"></div>
+<div class="prow"><h3>Fizz Theory</h3><span class="btn btn-dark"><span>view project</span></span></div></a></div><div class="pitem"><div class="pst"><svg viewBox="0 0 264 264" aria-hidden="true"><path class="pst-shape" d=""/>
+<defs><path id="arc-Brand" d="M 82 120 A 52 52 0 0 1 182 120"/></defs>
+<text class="pst-top"><textPath href="#arc-Brand" startOffset="50%" text-anchor="middle">Brand</textPath></text>
+<text class="pst-bot" x="132" y="150" text-anchor="middle">Strategy</text></svg></div><a class="pcard" href="projects/sugar-static.html">
+<div class="pimg"><img src="assets/img/p2.jpg" alt="Sugar Static cover"></div>
+<div class="prow"><h3>Sugar Static</h3><span class="btn btn-dark"><span>view project</span></span></div></a></div><div class="pitem"><div class="pst"><svg viewBox="0 0 264 264" aria-hidden="true"><path class="pst-shape" d=""/>
+<defs><path id="arc-Creative" d="M 82 120 A 52 52 0 0 1 182 120"/></defs>
+<text class="pst-top"><textPath href="#arc-Creative" startOffset="50%" text-anchor="middle">Creative</textPath></text>
+<text class="pst-bot" x="132" y="150" text-anchor="middle">Direction</text></svg></div><a class="pcard" href="projects/halo-rinse.html">
+<div class="pimg"><img src="assets/img/p3.jpg" alt="Halo Rinse cover"></div>
+<div class="prow"><h3>Halo Rinse</h3><span class="btn btn-dark"><span>view project</span></span></div></a></div><div class="pitem"><div class="pst"><svg viewBox="0 0 264 264" aria-hidden="true"><path class="pst-shape" d=""/>
+<defs><path id="arc-Digital" d="M 82 120 A 52 52 0 0 1 182 120"/></defs>
+<text class="pst-top"><textPath href="#arc-Digital" startOffset="50%" text-anchor="middle">Digital</textPath></text>
+<text class="pst-bot" x="132" y="150" text-anchor="middle">Experience</text></svg></div><a class="pcard" href="projects/sun-sort-club.html">
+<div class="pimg"><img src="assets/img/p4.jpg" alt="Sun Sort Club cover"></div>
+<div class="prow"><h3>Sun Sort Club</h3><span class="btn btn-dark"><span>view project</span></span></div></a></div></div></div>
+</section>
+
+<section id="services">
+ <div class="svc-top"><div class="big-word" data-word="services">services</div><canvas id="blob" aria-hidden="true"></canvas></div>
+ <div class="svc-bottom"><div class="holder"><div class="srow"><div class="scol c1 r1"><div class="sgrid"><a class="sitem" href="#contact"><div class="scard" data-dir="-1">
+<h3>Product Visualization</h3><p>Build crisp product renders and playful 3D scenes for launches, campaigns, and on-screen moments.</p><div class="tags"><span class="tag t-pink">Modelling</span><span class="tag t-blue">Texturing</span><span class="tag t-pink">Lighting</span><span class="tag t-blue">Rendering</span><span class="tag t-pink">Animation</span><span class="tag t-blue">Compositing</span></div></div></a></div></div><div class="scol c2 r1"><div class="sgrid"><a class="sitem" href="#contact"><div class="scard" data-dir="1">
+<h3>Art Direction</h3><p>Set the visual course of a project through ideas, imagery, framing, and a clear set of design choices.</p><div class="tags"><span class="tag t-pink">Research</span><span class="tag t-blue">Styling</span><span class="tag t-pink">Curation</span><span class="tag t-blue">Moodboards</span><span class="tag t-pink">Concepting</span><span class="tag t-blue">Brand Story</span></div></div></a></div></div></div><div class="srow"><div class="scol c1 r2"><div class="sgrid"><a class="sitem" href="#contact"><div class="scard" data-dir="-1">
+<h3>Creative Campaigns</h3><p>Shape campaign visuals and ad assets that stop the scroll and keep a brand voice steady everywhere.</p><div class="tags"><span class="tag t-pink">Production</span><span class="tag t-blue">Ideation</span><span class="tag t-pink">Copywriting</span><span class="tag t-blue">Casting</span><span class="tag t-pink">Photography</span><span class="tag t-blue">Launches</span></div></div></a></div></div><div class="scol c2 r2"><div class="sgrid"><a class="sitem" href="#contact"><div class="scard" data-dir="1">
+<h3>Motion Design</h3><p>Give ideas movement with animated graphics, kinetic type, and lively visual stories for every platform.</p><div class="tags"><span class="tag t-pink">Storyboards</span><span class="tag t-blue">2D Motion</span><span class="tag t-pink">3D Motion</span><span class="tag t-blue">Editing</span><span class="tag t-pink">Type in Motion</span><span class="tag t-blue">Sound</span></div></div></a></div></div></div><div class="srow"><div class="scol c1 r3"><div class="sgrid"><a class="sitem" href="#contact"><div class="scard" data-dir="-1">
+<h3>UI/UX Design</h3><p>Design clear digital experiences for sites and apps, weighing user needs, function, and visual calm.</p><div class="tags"><span class="tag t-pink">Flows</span><span class="tag t-blue">Wireframes</span><span class="tag t-pink">Prototyping</span><span class="tag t-blue">Design Systems</span><span class="tag t-pink">Testing</span><span class="tag t-blue">Interaction</span></div></div></a></div></div><div class="scol c2 r3"><div class="sgrid"><a class="sitem" href="#contact"><div class="scard" data-dir="1">
+<h3>Brand Identity</h3><p>Craft brand identities through marks, type, colour systems, and guidelines that help a name stick.</p><div class="tags"><span class="tag t-pink">Naming</span><span class="tag t-blue">Logo Design</span><span class="tag t-pink">Typography</span><span class="tag t-blue">Packaging</span><span class="tag t-pink">Guidelines</span><span class="tag t-blue">Voice</span></div></div></a></div></div></div></div></div>
+</section>
+
+<section id="archive">
+ <div class="arch-top"><div class="big-word" data-word="archive">archive</div></div>
+ <div class="arch-bottom"><div class="arch-sticky"><div class="arch-imgs"><div class="acard" data-k="0"><img src="assets/img/a1.jpg" alt=""></div><div class="acard" data-k="1"><img src="assets/img/a2.jpg" alt=""></div><div class="acard" data-k="2"><img src="assets/img/a3.jpg" alt=""></div><div class="acard" data-k="3"><img src="assets/img/a4.jpg" alt=""></div><div class="acard" data-k="4"><img src="assets/img/a5.jpg" alt=""></div><div class="acard" data-k="5"><img src="assets/img/a6.jpg" alt=""></div><div class="acard" data-k="6"><img src="assets/img/a7.jpg" alt=""></div><div class="acard" data-k="7"><img src="assets/img/a8.jpg" alt=""></div>
+  <div class="acard insta"><img src="assets/img/a9.jpg" alt="">
+   <div class="ig"><p class="ig-a">Follow the</p><p class="ig-b">STUDIO FEED</p><a class="btn btn-pink ig-btn" href="#contact"><span>@yourstudio</span></a></div></div>
+ </div></div></div>
+</section>
+
+<section id="contact">
+ <div class="c-intro">
+  <p class="c-big split">Brand Worlds, Campaigns &amp; Digital Moments for Fashion, Beauty &amp; Style Labels</p>
+  <div class="c-foot appear"><h4>Open for New Projects</h4><a class="btn btn-pink2" href="#contact"><span>Available to Hire</span></a></div>
+ </div>
+ <div class="c-form">
+  <div class="c-head"><p class="c-big cream split">Say Hi and Tell Us What You're Making Next.</p><h4>Now Booking for Spring 2027</h4></div>
+  <form onsubmit="event.preventDefault()">
+   <label><span>Name</span><span class="inp"><input type="text" placeholder="Mara Quill"></span></label>
+   <label><span>Email</span><span class="inp"><input type="email" placeholder="mara@example.com"></span></label>
+   <label><span>Phone Number</span><span class="inp"><input type="tel" placeholder="+00 123 456 789"></span></label>
+   <label><span>People</span><span class="inp"><input type="text" placeholder="1-10"></span></label>
+   <label><span>Date</span><span class="inp"><input type="date"></span></label>
+   <label><span>Time</span><span class="inp"><input type="time"></span></label>
+   <button class="submit" type="submit">Start a Project With Us</button>
+  </form>
+ </div>
+</section>
+
+<footer id="foot">
+ <div class="f-row1"><a class="f-mail" href="mailto:hello@yourstudio.example">hello@yourstudio.com</a>
+  <div class="f-soc">
+   <a href="#foot" aria-label="photos"><svg viewBox="0 0 30 30"><rect width="30" height="30" rx="6"/><rect x="7" y="7" width="16" height="16" rx="5" fill="none" stroke="#2b1619" stroke-width="2.6"/><circle cx="15" cy="15" r="3.6" fill="none" stroke="#2b1619" stroke-width="2.4"/></svg></a>
+   <a href="#foot" aria-label="work"><svg viewBox="0 0 30 30"><rect width="30" height="30" rx="6"/><rect x="7" y="11" width="16" height="11" rx="2" fill="#2b1619"/><rect x="12" y="7.5" width="6" height="4.5" rx="1.5" fill="none" stroke="#2b1619" stroke-width="2"/></svg></a>
+   <a href="#foot" aria-label="sound"><svg viewBox="0 0 30 30"><rect width="30" height="30" rx="6"/><path d="M12 8v10.5a3.2 3.2 0 1 1-2.4-3.1V8h9v3h-6.6z" fill="#2b1619"/></svg></a>
+   <a href="#foot" aria-label="video"><svg viewBox="0 0 30 30"><rect width="30" height="30" rx="6"/><rect x="6" y="9" width="18" height="12" rx="3.5" fill="#2b1619"/><path d="M13 12.4v5.2l4.4-2.6z" fill="#f2edc7"/></svg></a>
+  </div>
+ </div>
+ <div class="f-nav"><a href="#hero">Home</a><a href="#about">About</a><a href="#projects">Work</a><a href="#services">Services</a><a href="#contact">Contact</a></div>
+ <div class="f-bot"><a href="#hero">©2026 YOUR STUDIO - All Rights Kept</a><span class="f-mid"><a href="legal/terms.html">Terms</a><i></i><a href="legal/privacy.html">Privacy Policy</a></span><a href="#hero">Designed in House</a></div>
+ <canvas id="petals" aria-hidden="true"></canvas>
+</footer>
+</main>
+
+<script src="js/vendor/matter.min.js"></script>
+<script src="js/main.js"></script>
+<script type="module" src="js/hero.js"></script>
+<script type="module" src="js/blob.js"></script>
+</body>
+</html>
