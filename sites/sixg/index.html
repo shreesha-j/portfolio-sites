@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Your Studio — Branding &amp; Social Media Design</title>
+    <meta name="description" content="Your Studio, branding and social media design between Lisbon and Tokyo." />
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="assets/fonts/saira-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/style.css" />
+    <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  </head>
+  <body class="is-loading">
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="loader" aria-hidden="true"><canvas></canvas></div>
+    <canvas id="gl" aria-hidden="true"></canvas>
+
+    <header class="nav">
+      <div class="nav-left">
+        <a class="logo" href="#" data-home aria-label="Your Studio"><svg width="64" height="24" viewBox="0 0 64 24" fill="currentColor" aria-hidden="true"><g class="logo-top"><path d="M10.6 0.2C19.8 -0.6 44.2 -0.4 56.6 1.4C62.2 2.2 64.6 4.6 63.4 10.6H47.2C47.6 7.4 44.8 5.8 38.2 5.4C30.4 4.9 21.6 5.2 16.2 6.2C12.8 6.8 10.4 8.2 9.2 10.6H0.6C2.2 4.2 5.2 0.7 10.6 0.2Z"/></g><g class="logo-bottom"><path d="M53.4 23.8C44.2 24.6 19.8 24.4 7.4 22.6C1.8 21.8 -0.6 19.4 0.6 13.4H16.8C16.4 16.6 19.2 18.2 25.8 18.6C33.6 19.1 42.4 18.8 47.8 17.8C51.2 17.2 53.6 15.8 54.8 13.4H63.4C61.8 19.8 58.8 23.3 53.4 23.8Z"/></g></svg></a>
+        <div class="clocks">
+          <p class="clock"><span class="grey">Lisbon (PT)</span><span data-tz="Europe/Lisbon">--:--</span><span class="grey" data-ampm="Europe/Lisbon"></span></p>
+          <p class="clock"><span class="grey">Tokyo (JP)</span><span data-tz="Asia/Tokyo">--:--</span><span class="grey" data-ampm="Asia/Tokyo"></span></p>
+        </div>
+      </div>
+      <div class="nav-right">
+        <nav class="links" aria-label="Navigation">
+          <a href="#" data-home class="is-active">Works</a>
+          <a href="#about" data-open="about">About</a>
+          <a href="#clients" data-open="clients">Clients</a>
+          <a href="#contact" data-open="contact">Contact</a>
+          <i class="links-mark" aria-hidden="true"></i>
+        </nav>
+        <button class="sound is-off" type="button" aria-pressed="false">
+          <span class="sound-label">Sound off</span>
+          <span class="chip wave" aria-hidden="true"><span class="chip-icon"><svg viewBox="0 0 20 24" width="19" height="23"><path /></svg></span></span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="filters" aria-label="Filter works"></nav>
+
+    <aside class="brands" aria-label="Selected clients">
+      <p class="grey brands-label">Our clients include</p>
+      <ul class="brand-logos"><li><canvas></canvas></li><li><canvas></canvas></li><li><canvas></canvas></li></ul>
+    </aside>
+
+    <footer class="foot">
+      <p class="copyright grey"><span data-year>2026</span> © YOURSTUDIO</p>
+      <div class="scroll-hint"><p class="grey">Scroll to discover</p></div>
+      <div class="worlds"><button class="theme" type="button" role="switch" aria-checked="false" aria-label="Zero gravity"><span>Zero gravity</span></button></div>
+    </footer>
+    <div class="worlds-switch"><button class="switch" type="button" tabindex="-1" aria-hidden="true" aria-checked="false"><b><i></i></b></button></div>
+
+    <main id="content" tabindex="-1">
+      <div class="overlays">
+        <section class="panel panel-clients" data-panel="clients" aria-label="Clients"><div class="cl-wave"></div></section>
+        <section class="panel panel-contact" data-panel="contact" aria-label="Contact">
+          <div class="ct-item ct-mail"><p class="ct-label"><span>(No form)</span></p><p class="ct-big"><span class="ct-link" role="link" tabindex="0" data-href="mailto:hi@yourstudio.test">hi@yourstudio.test</span></p></div>
+          <div class="ct-item ct-phone"><p class="ct-label"><span>(Direct line)</span></p><p class="ct-big"><span class="ct-link" role="link" tabindex="0" data-href="#contact" data-away>+00 0 00 00 00 00</span></p></div>
+        </section>
+        <section class="panel panel-about" data-panel="about" aria-label="About">
+          <div class="about-view"><div class="about-page"><div class="about-cycle">
+            <div class="about-hero"><div class="about-mark" role="img" aria-label="Your Studio"></div></div>
+            <div class="about-flow"></div>
+          </div></div></div>
+        </section>
+        <div class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+          <i class="lb-surface" aria-hidden="true"></i>
+          <div class="lb-box" tabindex="-1">
+            <button class="lb-close" type="button" aria-label="Close"><i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 2L12 12M12 2L2 12"/></svg></i></button>
+            <button class="lb-step lb-previous" type="button" aria-label="Previous work"><i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M9 2L4 7L9 12"/></svg></i></button>
+            <button class="lb-step lb-next" type="button" aria-label="Next work"><i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 2L10 7L5 12"/></svg></i></button>
+            <div class="lb-scroll">
+              <div class="lb-side">
+                <h2 class="lb-title" id="lb-title"></h2>
+                <p class="lb-text"></p>
+                <dl class="lb-meta">
+                  <div class="lb-client"><dt><span>[Client]</span></dt><dd><span></span></dd></div>
+                  <div class="lb-category"><dt><span>[Category]</span></dt><dd><span></span></dd></div>
+                  <div class="lb-year"><dt><span>[Year]</span></dt><dd><span></span></dd></div>
+                </dl>
+                <div class="lb-logo" aria-hidden="true"></div>
+              </div>
+              <div class="lb-reel"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <canvas id="gl-front" aria-hidden="true"></canvas>
+    <div class="edge-blur edge-top" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="edge-rgb"></i><i class="edge-rgb"></i></div>
+    <div class="edge-blur edge-bottom" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="edge-rgb"></i><i class="edge-rgb"></i></div>
+    <svg class="edge-filters" width="0" height="0" aria-hidden="true">
+      <filter id="edge-rgb-near" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feColorMatrix in="SourceGraphic" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r" />
+        <feOffset in="r" dy="-1.5" result="rs" />
+        <feMerge result="red"><feMergeNode in="r" /><feMergeNode in="rs" /></feMerge>
+        <feColorMatrix in="SourceGraphic" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="green" />
+        <feColorMatrix in="SourceGraphic" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="b" />
+        <feOffset in="b" dy="1.5" result="bs" />
+        <feMerge result="blue"><feMergeNode in="b" /><feMergeNode in="bs" /></feMerge>
+        <feBlend in="red" in2="green" mode="screen" result="rg" />
+        <feBlend in="rg" in2="blue" mode="screen" />
+      </filter>
+      <filter id="edge-rgb-far" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feColorMatrix in="SourceGraphic" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r" />
+        <feOffset in="r" dy="-3" result="rs" />
+        <feMerge result="red"><feMergeNode in="r" /><feMergeNode in="rs" /></feMerge>
+        <feColorMatrix in="SourceGraphic" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="green" />
+        <feColorMatrix in="SourceGraphic" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="b" />
+        <feOffset in="b" dy="3" result="bs" />
+        <feMerge result="blue"><feMergeNode in="b" /><feMergeNode in="bs" /></feMerge>
+        <feBlend in="red" in2="green" mode="screen" result="rg" />
+        <feBlend in="rg" in2="blue" mode="screen" />
+      </filter>
+    </svg>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
