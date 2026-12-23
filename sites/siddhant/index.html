@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Studio · A small design studio</title>
+<meta name="description" content="Your Studio designs and builds calm, hand-made websites. Case studies, side projects and a way to say hello.">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body class="is-loading">
+
+<!-- ===================== desktop: a hand scroll that unrolls sideways ===================== -->
+<div id="desk">
+  <div id="scroller"></div>
+  <div id="stage">
+    <div id="track">
+      <div class="rod rod-l"><div class="rod-body"></div><div class="brocade"></div></div>
+
+      <!-- hero -->
+      <section class="sec" id="hero" data-x="0" data-w="1440" data-name="Welcome">
+        <div class="wall"><div class="canvas">
+          <p class="jp" lang="ja" aria-hidden="true">筆の一画に心を込めて<br>静けさの中に美しさ<br>形は使う人のために</p>
+          <div class="sun"><svg viewBox="0 0 200 200"><defs><filter id="sunf" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9"/></filter><filter id="sung"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="4" seed="2"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.2 1.25"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs><g filter="url(#sunf)"><circle cx="100" cy="100" r="92" fill="#96332f"/><circle cx="100" cy="100" r="92" fill="#d8857a" filter="url(#sung)" opacity=".55"/></g></svg></div>
+          <img class="hero-kid" src="assets/art/kid.jpg" alt="">
+          <div class="hello">
+            <p class="h-hi">Hellooo! We are</p>
+            <h1 class="bf h-name">Your Studio</h1>
+            <p class="bf h-role">a design studio</p>
+            <p class="h-and"><span>and</span> <span class="rot" id="heroRot"><span class="rot-cell"></span></span></p>
+          </div>
+          <a class="btn-case" href="#case-studies" data-go="case-studies"><svg class="swash" viewBox="0 0 252 48" preserveAspectRatio="none"><defs><filter id="rough" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".09 .3" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></defs><path filter="url(#rough)" d="M4 9 C40 4 120 6 200 5 L236 3 L232 9 L248 10 L238 15 L251 19 L240 24 L250 30 L236 33 L246 39 L220 41 C150 45 60 43 6 44 C2 33 1 20 4 9Z" fill="#8b2a22"/><path d="M200 44 L246 46 M214 2 L244 1" stroke="#8b2a22" stroke-width="1.6" opacity=".7"/></svg><span class="bf">Case studies</span></a>
+          <button class="btn-res js-resume" type="button"><svg class="loop" viewBox="0 0 160 84"><path pathLength="1" d="M118 14 C80 4 24 14 12 38 C2 60 42 76 86 74 C128 72 156 56 148 34 C142 18 112 10 92 12"/></svg><span class="bf">Profile</span></button>
+        </div><div class="tex"></div></div>
+      </section>
+
+      <!-- tech stack -->
+      <section class="sec" id="tech-stack" data-x="1440" data-w="935" data-name="Tech stack">
+        <div class="wall"><div class="canvas">
+          <h2 class="bf ts-title">Techstack</h2>
+          <div class="ts-band"></div>
+          <img class="ts-willow" src="assets/art/willow.jpg" alt="">
+          <div class="ts-clip"><div class="wheel" id="wheel"></div></div>
+        </div><div class="tex"></div></div>
+      </section>
+
+      <!-- case studies -->
+      <section class="sec" id="case-studies" data-x="2375" data-w="1280" data-name="Case studies">
+        <div class="wall"><div class="canvas">
+          <h2 class="bf cs-title">Case studies</h2>
+          <a class="cs-all ink-link" href="work/lantern/"><span>Click to see all &gt;</span><svg class="loop" viewBox="0 0 216 115"><path pathLength="1" d="M160 30 C118 18 40 26 28 52 C18 76 70 92 118 88 C168 84 198 68 186 46 C176 30 146 26 122 28"/></svg></a>
+          <a class="case-main" href="work/lantern/">
+            <div class="cm-frame"><canvas class="spill" width="696" height="455"></canvas><div class="cm-pic"><img src="assets/ui/case_main.jpg" alt=""></div></div>
+            <div class="cm-text"><p class="tag">Product</p><h3 class="cm-t">Lantern &amp; Co</h3><p class="cm-s">The website, booking flow and member area for a family tea house in Kyoto, designed and built in house.</p></div>
+            <p class="cm-link"><span>Read it</span><span class="arr">→</span><svg class="ul" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M1 6 C20 3 50 4 99 5 L98 7 C60 8 30 7 2 9Z" fill="#8b2a22"/></svg></p>
+          </a>
+          <div class="cs-list">
+            <a class="row" href="work/lantern/"><div class="th"><img src="assets/ui/th1.jpg" alt=""></div><div class="rt"><p class="tag">Product</p><p class="rtt">Northpaw Supply<svg class="ul2" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M1 6 C20 3 50 4 99 5 L98 7 C60 8 30 7 2 9Z" fill="#8b2a22"/></svg></p><p class="rs">The site for an outdoor gear maker, and the first store we built entirely around one long scroll.</p></div></a>
+            <a class="row" href="work/lantern/"><div class="th"><img src="assets/ui/th2.jpg" alt=""></div><div class="rt"><p class="tag">Product</p><p class="rtt">The fortnight storefront<svg class="ul2" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M1 6 C20 3 50 4 99 5 L98 7 C60 8 30 7 2 9Z" fill="#8b2a22"/></svg></p><p class="rs">A full shop and brand site in two weeks for a ceramics studio launching its first collection.</p></div></a>
+            <a class="row" href="work/lantern/"><div class="th"><img src="assets/ui/th3.jpg" alt=""></div><div class="rt"><p class="tag">UX research</p><p class="rtt">Why we doodle<svg class="ul2" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M1 6 C20 3 50 4 99 5 L98 7 C60 8 30 7 2 9Z" fill="#8b2a22"/></svg></p><p class="rs">Why do rough sketches hold attention better than polish? Notes from cave walls to whiteboards.</p></div></a>
+            <a class="row tall" href="work/lantern/"><div class="th"><img src="assets/ui/th4.jpg" alt=""></div><div class="rt"><p class="tag">UX research</p><p class="rtt">Do thumbs prefer the middle?<svg class="ul2" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M1 6 C20 3 50 4 99 5 L98 7 C60 8 30 7 2 9Z" fill="#8b2a22"/></svg></p><p class="rs">Bus seats and tab bars both fill from the edges in. We tested whether that holds on a phone.</p></div></a>
+            <a class="row tall" href="work/lantern/"><div class="th"><img src="assets/ui/th5.jpg" alt=""></div><div class="rt"><p class="tag">Product</p><p class="rtt">The proposal machine<svg class="ul2" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M1 6 C20 3 50 4 99 5 L98 7 C60 8 30 7 2 9Z" fill="#8b2a22"/></svg></p><p class="rs">One brief in, a tailored proposal out. A small workflow that drafts, checks and formats our pitches.</p></div></a>
+            <a class="row" href="work/lantern/"><div class="th"><img src="assets/ui/th6.jpg" alt=""></div><div class="rt"><p class="tag">Product</p><p class="rtt">This scroll<svg class="ul2" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M1 6 C20 3 50 4 99 5 L98 7 C60 8 30 7 2 9Z" fill="#8b2a22"/></svg></p><p class="rs">The page you are reading, built like a hand scroll that unrolls sideways as you go.</p></div></a>
+          </div>
+        </div><div class="tex"></div></div>
+      </section>
+
+      <!-- ai literacy -->
+      <section class="sec" id="ai-literacy" data-x="3655" data-w="960" data-name="AI literacy">
+        <div class="wall"><div class="canvas">
+          <h2 class="bf ai-title">AI<br>literacy</h2>
+          <div class="wood w-ai" style="left:80px;top:363px;height:364px"><div class="fx light"></div><div class="fx bevel"></div><div class="fx sheen"></div>
+            <div class="well"><img src="assets/ui/ai1.jpg" alt=""><img class="alt" src="assets/ui/ai1b.jpg" alt=""><div class="inset"></div></div>
+            <div class="wtext"><h3 class="wt">Generative AI</h3><ul class="wl"><li><a href="work/lantern/">Menu art and seasonal posters for Lantern &amp; Co<span> →</span></a></li><li><a href="work/lantern/">A style guide that keeps every generated image on brand<span> →</span></a></li><li>Every ink painting on this scroll</li></ul></div></div>
+          <div class="wood w-ai" style="left:360px;top:346px;height:399px"><div class="fx light"></div><div class="fx bevel"></div><div class="fx sheen"></div>
+            <div class="well"><img src="assets/ui/ai2.jpg" alt=""><img class="alt" src="assets/ui/ai2b.jpg" alt=""><div class="inset"></div></div>
+            <div class="wtext"><h3 class="wt">Research AI</h3><ul class="wl"><li><a href="work/lantern/">Gathers and sorts sources for our user studies<span> →</span></a></li><li><a href="work/lantern/">Do thumbs prefer the middle? A hunch tested until it held<span> →</span></a></li><li><a href="work/lantern/">A workflow that reads each client brief before we reply<span> →</span></a></li></ul></div></div>
+          <div class="wood w-ai" style="left:640px;top:363px;height:364px"><div class="fx light"></div><div class="fx bevel"></div><div class="fx sheen"></div>
+            <div class="well"><img src="assets/ui/ai3.jpg" alt=""><img class="alt" src="assets/ui/ai3b.jpg" alt=""><div class="inset"></div></div>
+            <div class="wtext"><h3 class="wt">Production AI</h3><ul class="wl"><li><a href="work/lantern/">A client ledger and portal, built inside the site<span> →</span></a></li><li><a href="#side-projects" data-go="side-projects">Dozens of reusable components<span> →</span></a></li><li><a href="#side-projects" data-go="side-projects">A budget app and a shop plugin<span> →</span></a></li></ul></div></div>
+        </div><div class="tex"></div></div>
+      </section>
+
+      <!-- soft skills -->
+      <section class="sec" id="soft-skills" data-x="4615" data-w="1200" data-name="Soft skills">
+        <div class="wall"><div class="canvas">
+          <h2 class="bf sk-title">Stuff we do well</h2>
+          <div class="skw" id="skw"><svg class="sk-lines" id="skLines"></svg><div class="sk-grid" id="skGrid"></div></div>
+        </div><div class="tex"></div></div>
+      </section>
+
+      <!-- testimonials -->
+      <section class="sec" id="testimonals" data-x="5815" data-w="2736" data-name="Testimonials">
+        <div class="wall"><div class="canvas">
+          <img class="tm-art" src="assets/art/monkeys.jpg" alt="">
+          <div class="tm-more"><p>Read more kind words in</p><a class="ink-link" href="#lets-talk" data-go="lets-talk"><span>Journal</span><svg class="loop" viewBox="0 0 209 134"><path pathLength="1" d="M152 36 C112 22 40 32 30 60 C22 86 70 104 118 100 C166 96 196 80 184 56 C174 40 144 34 120 36"/></svg></a></div>
+          <div class="tst" id="tst"><div class="tst-stage" id="tstStage"><div class="tst-inner">
+            <h2 class="bf tst-head">What people say<svg class="tst-ul" viewBox="0 0 543 19" preserveAspectRatio="none"><path d="M3 11 C90 6 260 5 420 6 C470 6 520 7 540 9 L536 13 C460 12 300 12 140 14 C80 15 30 16 5 16Z" fill="#8b2a22"/></svg></h2>
+            <div class="tst-hz"><svg viewBox="0 0 1100 70" preserveAspectRatio="none"><path d="M0 44 C200 41 400 43 640 42 C820 41 980 43 1100 44" stroke="#3d3d36" stroke-width="2" fill="none" opacity=".35"/><path d="M0 46 C300 45 700 47 1100 45 L1100 52 C700 52 300 51 0 51Z" fill="#3d3d36" opacity=".06"/><path d="M150 44 C170 38 185 34 205 37 C220 33 236 36 260 44Z" fill="#3d3d36" opacity=".12"/><path d="M930 44 C948 39 966 35 990 38 C1004 36 1020 39 1040 44Z" fill="#3d3d36" opacity=".1"/></svg></div>
+            <div class="tst-cols"></div>
+          </div></div></div>
+        </div><div class="tex"></div></div>
+      </section>
+
+      <!-- side projects -->
+      <section class="sec" id="side-projects" data-x="8551" data-w="1240" data-name="Side projects">
+        <div class="wall"><div class="canvas">
+          <div class="sp-head"><h2 class="bf">Side projects</h2><p>Smaller builds and experiments, made for the fun of it.</p></div>
+          <div class="wood w-sp" style="left:70px"><div class="fx light"></div><div class="fx bevel"></div><div class="fx sheen"></div>
+            <div class="well"><img src="assets/ui/sp1.jpg" alt=""><img class="alt" src="assets/ui/sp1b.jpg" alt=""><div class="inset"></div></div>
+            <div class="wtext"><h3 class="wt">Budget app</h3><p class="sum">We kept losing track of small studio costs, so we built a phone app that turns a month into days. One number sits on the lock screen: what is left to spend today. Every purchase updates it, the ring turns green, amber or red, and a quiet weekly note shows which habits moved it. Shared pots for team lunches and gear sit in their own lane, and a gentle reminder drafts the message when someone owes the pot.</p><button class="more" type="button">Read more</button></div></div>
+          <div class="wood w-sp" style="left:447px"><div class="fx light"></div><div class="fx bevel"></div><div class="fx sheen"></div>
+            <div class="well"><img src="assets/ui/sp2.jpg" alt=""><img class="alt" src="assets/ui/sp2b.jpg" alt=""><div class="inset"></div></div>
+            <div class="wtext"><h3 class="wt">Tomorrow's Jobs</h3><p class="sum">Tomorrow's Jobs lists roles that do not exist yet. We redrew the whole site, keeping its bones and changing how it feels: each job is a small robot you can tap to meet, and the listings now read like short letters from the future.</p><button class="more" type="button">Read more</button></div></div>
+          <div class="wood w-sp" style="left:825px"><div class="fx light"></div><div class="fx bevel"></div><div class="fx sheen"></div>
+            <div class="well"><img src="assets/ui/sp3.jpg" alt=""><img class="alt" src="assets/ui/sp3b.jpg" alt=""><div class="inset"></div></div>
+            <div class="wtext"><h3 class="wt">Gallery template</h3><p class="sum">A complete website template for small galleries where scrolling drives everything. As you scroll, the camera walks through dim rooms of ink paintings, and each wall label opens into the story behind the work.</p><button class="more" type="button">Read more</button></div></div>
+          <p class="sp-all"><a href="work/lantern/">See all side projects →</a></p>
+        </div><div class="tex"></div></div>
+      </section>
+
+      <!-- results: the brush -->
+      <section class="sec" id="results" data-x="9791" data-w="3400" data-name="Results">
+        <div class="wall"><div class="canvas">
+          <div class="br-pin" id="brPin">
+            <canvas id="brush" width="1440" height="923"></canvas>
+            <div class="br-tool" id="brTool"><svg viewBox="0 0 60 480" width="60" height="480"><defs><linearGradient id="bamb" x1="0" x2="1"><stop offset="0" stop-color="#8d8a80"/><stop offset=".35" stop-color="#d8d4c6"/><stop offset=".6" stop-color="#b9b4a5"/><stop offset="1" stop-color="#6e6b62"/></linearGradient><linearGradient id="hair" x1="0" x2="1"><stop offset="0" stop-color="#8a877d"/><stop offset=".45" stop-color="#c9c5b8"/><stop offset="1" stop-color="#7d7a70"/></linearGradient><linearGradient id="tipg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a968a"/><stop offset=".6" stop-color="#4a4843"/><stop offset="1" stop-color="#151514"/></linearGradient></defs>
+              <circle cx="30" cy="12" r="8" fill="none" stroke="#5a5750" stroke-width="3"/>
+              <rect x="22" y="20" width="16" height="300" rx="7" fill="url(#bamb)"/>
+              <g fill="#6f6a5d"><rect x="21" y="70" width="18" height="5" rx="2"/><rect x="21" y="150" width="18" height="5" rx="2"/><rect x="21" y="232" width="18" height="5" rx="2"/><rect x="20" y="300" width="20" height="10" rx="3"/></g>
+              <path d="M19 318 C8 350 6 390 14 420 C20 446 27 466 30 478 C33 466 40 446 46 420 C54 390 52 350 41 318Z" fill="url(#hair)"/>
+              <path d="M16 400 C20 430 27 458 30 478 C33 458 40 430 44 400 C38 412 22 412 16 400Z" fill="url(#tipg)"/>
+              <g stroke="#1d1c1a" stroke-width=".8" opacity=".6"><path d="M24 330 L28 470"/><path d="M36 330 L32 470"/><path d="M30 326 L30 476"/></g></svg></div>
+            <p class="bf br-t" data-r="0,.13" style="left:300px;top:172px">Small team, senior hands</p>
+            <p class="bf br-t big" data-r="0,.13" style="left:760px;top:590px;text-align:center">Motion-first<br>studio</p>
+            <p class="bf br-t" data-r=".14,.4" style="left:760px;top:172px">Every pixel drawn in house</p>
+            <p class="bf br-t" data-r=".14,.4" style="left:880px;top:638px">Prototype before pitch</p>
+            <p class="bf br-t gray" data-r=".24,.46" style="left:52px;top:750px">Ink to code in one room</p>
+            <p class="bf br-t" data-r=".44,9" style="left:44px;top:172px">Calmer pages, fewer clicks</p>
+            <p class="bf br-t" data-r=".68,9" style="left:44px;top:750px">At home with AI tools</p>
+          </div>
+        </div><div class="tex"></div></div>
+      </section>
+
+      <!-- ask ai -->
+      <section class="sec" id="ask-ai" data-x="13191" data-w="1193" data-name="Ask AI">
+        <div class="wall"><div class="canvas">
+          <h2 class="bf ask-title">Still unconvinced? Ask AI</h2>
+          <div class="ask-figs">
+            <a class="fig f1" href="https://claude.ai/new?q=What%20makes%20a%20small%20design%20studio%20worth%20hiring%3F%20Give%20me%20three%20questions%20to%20ask%20on%20a%20first%20call." target="_blank" rel="noopener"><img src="assets/art/spirit_a.jpg" alt=""><img class="tint" src="assets/art/spirit_a_tint.jpg" alt=""><span class="lab">Ask Claude</span></a>
+            <a class="fig f2" href="https://chatgpt.com/?q=What%20makes%20a%20small%20design%20studio%20worth%20hiring%3F%20Give%20me%20three%20questions%20to%20ask%20on%20a%20first%20call." target="_blank" rel="noopener"><img src="assets/art/spirit_b.jpg" alt=""><img class="tint" src="assets/art/spirit_b_tint.jpg" alt=""><span class="lab">Ask ChatGPT</span></a>
+          </div>
+        </div><div class="tex"></div></div>
+      </section>
+
+      <!-- explore: draw a circle -->
+      <section class="sec" id="explore" data-x="14384" data-w="660" data-name="Explore">
+        <div class="wall"><div class="canvas">
+          <div class="gate" id="gate" data-state="idle" tabindex="0" aria-label="Draw a circle to explore more">
+            <div class="ghost"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#3d3d36" stroke-width="5" stroke-dasharray="270 20" transform="rotate(-80 50 50)"/></svg></div>
+            <p class="bf g-label">Still curious?</p>
+            <canvas class="g-canvas" width="460" height="460"></canvas>
+            <span class="seal">入</span>
+            <p class="g-hint">Draw a circle to Explore more !</p>
+          </div>
+        </div><div class="tex"></div></div>
+      </section>
+
+      <!-- footer -->
+      <section class="sec" id="lets-talk" data-x="15044" data-w="1400" data-name="Let's talk">
+        <div class="wall"><div class="canvas">
+          <img class="ft-bamboo" src="assets/art/bamboo.jpg" alt="">
+          <div class="sig"><svg viewBox="0 0 200 84"><g fill="none" stroke="#3d3d36" stroke-width="1.6" stroke-linecap="round"><path d="M14 30 L20 16 L26 26 L34 24 L40 12 L44 28 C50 34 46 44 36 46 C26 48 16 44 14 30Z"/><path d="M24 34 l3 1 M34 33 l3 -1"/><path d="M10 62 C50 70 120 70 190 56"/></g><text x="50" y="56" font-family="Allison,cursive" font-size="58" fill="#3d3d36">Your Studio</text></svg></div>
+          <form class="ft-form" onsubmit="return false">
+            <p class="bf ff-t">Let's work together</p>
+            <div class="ff-row"><label class="fld"><input placeholder="Your name"></label><label class="fld"><input placeholder="Email" type="email"></label></div>
+            <label class="fld sel"><select><option>What do you need?</option><option>Built from scratch</option><option>Update an existing project</option><option>Redesign</option></select></label>
+            <label class="fld sel"><select><option>Budget</option><option>A small first step</option><option>A full project</option><option>An ongoing partner</option><option>Not sure yet</option></select></label>
+            <label class="fld"><input placeholder="Current site URL (if updating or redesigning)"></label>
+            <button class="ff-send" type="submit"><span class="bf">Send it</span></button>
+          </form>
+          <div class="frot" id="frot">
+            <button class="fr-btn prev" type="button" aria-label="Previous"><svg viewBox="0 0 32 32"><path class="draw" pathLength="1" d="M16 3 C8 3 3 9 3 16 C3 24 9 29 16 29 C24 29 29 23 29 16 C29 9 24 4 17 3"/><g class="arr"><path d="M19 11 L13 16 L19 21" /></g></svg></button>
+            <div class="fr-cell"><p class="fr-out"></p></div>
+            <button class="fr-btn next" type="button" aria-label="Next"><svg viewBox="0 0 32 32"><path class="draw" pathLength="1" d="M16 3 C8 3 3 9 3 16 C3 24 9 29 16 29 C24 29 29 23 29 16 C29 9 24 4 17 3"/><g class="arr"><path d="M13 11 L19 16 L13 21" /></g></svg></button>
+          </div>
+          <div class="ft-links">
+            <a class="ink-link" href="#lets-talk" style="left:454px;width:107px"><span>Letters</span><svg class="loop" viewBox="0 0 157 114"><path pathLength="1" d="M112 30 C80 20 30 28 24 50 C18 72 54 86 88 84 C124 82 146 68 138 48 C130 34 108 28 92 30"/></svg></a>
+            <a class="ink-link" href="#lets-talk" style="left:585px;width:123px"><span>Journal</span><svg class="loop" viewBox="0 0 173 114"><path pathLength="1" d="M124 30 C88 20 32 28 26 50 C20 72 60 86 96 84 C136 82 160 68 152 48 C144 34 120 28 102 30"/></svg></a>
+            <a class="ink-link" href="#lets-talk" style="left:732px;width:101px"><span>Archive</span><svg class="loop" viewBox="0 0 151 114"><path pathLength="1" d="M108 30 C78 20 28 28 22 50 C16 72 50 86 84 84 C118 82 140 68 132 48 C126 34 104 28 88 30"/></svg></a>
+            <a class="ink-link" href="mailto:hello@yourstudio.example" style="left:858px;width:88px"><span>Email</span><svg class="loop" viewBox="0 0 138 114"><path pathLength="1" d="M98 30 C70 20 26 28 20 50 C14 72 46 86 76 84 C108 82 128 68 120 48 C114 34 94 28 80 30"/></svg></a>
+          </div>
+          <img class="ft-fox" src="assets/art/fox.jpg" alt="">
+          <div class="crafted"><p>Crafted with 🖤</p><p>by Your Studio</p></div>
+        </div><div class="tex"></div></div>
+      </section>
+
+      <div class="rod rod-r"><div class="rod-body"></div><div class="brocade"></div></div>
+    </div>
+  </div>
+
+  <!-- fixed UI -->
+  <nav class="topnav" id="topnav">
+    <a href="work/lantern/" style="left:471px;width:118px"><span class="bf">Work</span><svg class="loop" viewBox="0 0 168 118"><path pathLength="1" d="M120 32 C86 20 32 30 26 54 C20 78 58 92 92 90 C130 88 152 72 144 50 C136 34 112 28 96 30"/></svg></a>
+    <button class="js-resume" type="button" style="left:630px;width:144px"><span class="bf">Profile</span><svg class="loop" viewBox="0 0 200 124"><path pathLength="1" d="M146 32 C104 20 40 30 32 56 C24 82 72 98 112 96 C156 94 182 78 174 54 C166 36 136 30 116 32"/></svg></button>
+    <a href="about/" style="left:814px;width:159px"><span class="bf">Know us</span><svg class="loop" viewBox="0 0 209 118"><path pathLength="1" d="M152 32 C110 20 40 30 32 54 C24 78 72 92 116 90 C162 88 190 72 182 50 C174 34 144 28 122 30"/></svg></a>
+    <a href="#lets-talk" data-go="lets-talk" style="left:1013px;width:227px"><span class="bf">Set up a meet</span><svg class="loop" viewBox="0 0 277 118"><path pathLength="1" d="M204 30 C150 18 52 28 40 54 C30 78 96 94 150 90 C212 86 250 72 240 50 C230 34 190 28 160 30"/></svg></a>
+  </nav>
+  <nav class="enso" id="enso" aria-label="Sections">
+    <button class="enso-btn" id="ensoBtn" type="button" aria-expanded="true" aria-label="Sections"><svg class="ring" viewBox="0 0 106 106" width="106" height="106"><defs><filter id="ensoF" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/></filter></defs><g filter="url(#ensoF)"><path class="r0" d="M53 14 A39 39 0 1 1 52.9 14" fill="none" stroke="#822222" stroke-width="7" opacity=".1"/><path class="r1" id="ensoRing" pathLength="1" d="M53 14 A39 39 0 1 1 52.9 14" fill="none" stroke="#822222" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="1 2" stroke-dashoffset="1"/></g></svg><span class="icon" id="ensoIcon"></span></button>
+    <ul class="enso-list open" id="ensoList"></ul>
+  </nav>
+  <a class="nsh" id="nsh" href="#tech-stack">Scroll down<span aria-hidden="true">→</span></a>
+  <div class="edge edge-l"></div><div class="edge edge-r"></div>
+  <canvas id="trail"></canvas>
+
+  <!-- loader: the closed scroll -->
+  <div id="loader">
+    <div class="ld-paper"><div class="wall"><div class="canvas"></div><div class="tex"></div></div></div>
+    <div class="ld-wave w-l"><svg viewBox="0 0 400 220"><use href="#wave"/></svg></div>
+    <div class="ld-wave w-r"><svg viewBox="0 0 400 220"><use href="#wave"/></svg></div>
+    <div class="ld-rods"><div class="rod ld-rod ld-a"><div class="rod-body"></div><div class="brocade"></div><div class="orn"></div></div><div class="rod ld-rod ld-b"><div class="rod-body"></div><div class="brocade" style="transform:scaleX(-1)"></div><div class="orn"></div></div></div>
+    <div class="ld-count"><p class="bf ld-num" id="ldNum">0</p><p class="ld-tag" id="ldTag">made to slow you down.</p></div>
+    <div class="ld-explore"><p>Scroll down to Explore</p><svg viewBox="0 0 14 20" width="12" height="18"><rect x="1" y="1" width="12" height="18" rx="6" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M7 5 V8" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+  </div>
+
+  <!-- profile viewer -->
+  <div class="pdf" id="pdf" hidden>
+    <div class="pdf-scrim"></div>
+    <div class="pdf-win" role="dialog" aria-label="Studio profile">
+      <div class="pdf-bar"><span class="pdf-ico">▤</span><span class="bf pdf-name">your-studio-profile.pdf</span><span class="pdf-pg">‹ <b>1</b> / 2 ›</span><span class="pdf-z">−&nbsp; 112% &nbsp;+</span><span class="pdf-fit on">Fit Width</span><span class="pdf-fit">Fit Height</span><span class="pdf-tools">✋ ☾ ⤓</span><button class="pdf-x" type="button" aria-label="Close">✕</button></div>
+      <div class="pdf-body"><div class="pdf-side"><div class="pdf-th on"><i></i><b>1</b></div><div class="pdf-th"><i></i><b>2</b></div></div>
+        <div class="pdf-main"><div class="pdf-page">
+          <h1>YOUR STUDIO</h1><p class="sub">Design and build studio · Websites, products and the small details between them</p><p class="meta">hello@yourstudio.example · yourstudio.example</p>
+          <h2>SUMMARY</h2><p>A small studio of designers who also write the code. We design products and websites and then build them ourselves, so what ships is what was drawn. We like slow, careful interfaces, quick prototypes and plain words.</p>
+          <h2>SERVICES</h2><ul><li>Websites designed and built from a blank page, with custom components and motion.</li><li>Product design for web and mobile apps: research, flows, interface and handoff-free builds.</li><li>Design systems and component libraries that the next team can keep using.</li><li>Small AI workflows that take the busywork out of research and production.</li></ul>
+          <h2>SELECTED WORK</h2><p><b>Lantern &amp; Co</b> · tea house website, booking flow and member area.</p><p><b>Northpaw Supply</b> · outdoor gear store built around one long scroll.</p><p><b>The fortnight storefront</b> · shop and brand site for a ceramics studio in two weeks.</p>
+          <h2>HOW WE WORK</h2><ul><li>One short call, one written plan, one shared board.</li><li>Prototypes in the first week, so decisions are made on real screens.</li><li>We design it and build it, so nothing is lost in handoff.</li></ul>
+        </div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== phone: the short version ===================== -->
+<main id="phone">
+  <p class="ph-eye">Design studio · Small team, senior hands</p>
+  <h1 class="ph-h">Your Studio</h1>
+  <p class="ph-p">We design, animate and build websites by hand. A small team working from one room, with clients near and far.</p>
+  <p class="ph-links"><a href="#" class="js-resume">Studio profile (PDF) →</a><a href="mailto:hello@yourstudio.example">Email us →</a><a href="#">Journal →</a></p>
+  <p class="ph-sec">01 / Case studies</p>
+  <a class="ph-case" href="work/lantern/"><img src="assets/ui/case_main.jpg" alt=""><p class="tag">Product</p><h2>Lantern &amp; Co</h2><p class="ph-cs">The website, booking flow and member area for a family tea house in Kyoto, designed and built in house.</p><p class="ph-read">Read it →</p></a>
+  <div class="ph-list"></div>
+  <p class="ph-more"><a href="work/lantern/">All case studies →</a></p>
+  <p class="ph-sec">02 / Experience</p>
+  <p class="ph-p">Lantern &amp; Co, Kyoto. Website, booking and member area, from first sketch to launch.</p>
+  <p class="ph-p">Northpaw Supply. Store and brand site, then two seasons of updates.</p>
+  <p class="ph-sec">03 / Tools and skills</p>
+  <p class="ph-p">Sketchbooks, prototyping tools, code editors, research notebooks and a few small AI helpers of our own.</p>
+  <p class="ph-p ph-sk"></p>
+  <p class="ph-sec">04 / More</p>
+  <p class="ph-links"><a href="work/lantern/">Side projects and experiments →</a><a href="about/">About us →</a><a href="#">Book a call →</a></p>
+  <p class="ph-p ph-note">This is the short version for phones. The full scroll, with the sideways unrolling and the ink details, is made for a laptop.</p>
+  <p class="ph-eye ph-end">Crafted by Your Studio</p>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="wave" viewBox="0 0 400 220"><path d="M0 218 C40 214 80 206 112 190 C150 170 168 140 182 108 C198 70 222 40 262 26 C300 13 342 22 362 46 C378 66 374 92 356 102 C340 110 322 100 326 86 C330 74 346 74 350 82 C348 66 330 56 312 60 C286 66 268 92 262 122 C254 160 270 192 304 206 C330 216 366 218 400 218Z" fill="#f2f4f5"/><path d="M182 108 C198 70 222 40 262 26 C300 13 342 22 362 46" fill="none" stroke="#9fb0be" stroke-width="6" stroke-linecap="round"/><path d="M262 122 C254 160 270 192 304 206" fill="none" stroke="#b7c3cd" stroke-width="4"/><g fill="none" stroke="#c3ccd4" stroke-width="2.6" stroke-linecap="round"><path d="M40 210 C90 200 128 182 152 156"/><path d="M196 166 C214 140 220 112 236 88"/><path d="M286 98 C290 84 300 74 314 72"/><path d="M120 214 C150 206 172 192 186 176"/></g><g fill="#fff" stroke="#b7c3cd" stroke-width="1.5"><path d="M352 40 c8 -8 20 -4 20 6 c8 -2 12 8 6 14 c6 6 0 16 -8 12 c-4 8 -16 6 -16 -2 c-8 0 -10 -10 -4 -14 c-6 -6 -4 -16 2 -16Z"/><circle cx="384" cy="74" r="6"/><circle cx="338" cy="26" r="6"/><circle cx="392" cy="94" r="4"/><circle cx="372" cy="22" r="4"/></g></symbol>
+</defs></svg>
+
+<script src="vendor/lenis.min.js"></script>
+<script src="vendor/matter.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/sections.js"></script>
+</body>
+</html>

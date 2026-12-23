@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Know us · Your Studio</title>
+<link rel="stylesheet" href="../css/site.css">
+<style>
+.ab-flock{left:470px;top:96px;width:500px;height:270px;background:url(../assets/art/willow.jpg) 50% 78%/560px auto no-repeat;mix-blend-mode:multiply;transform:rotate(-14deg)}
+.ab-line{left:170px;width:1200px;top:452px;text-align:left;font-size:38px;line-height:48px;--ls:.2em;color:var(--ink);white-space:nowrap;-webkit-mask:linear-gradient(90deg,#000 33.4%,transparent 66.6%) 100% 0/300% 100% no-repeat;mask:linear-gradient(90deg,#000 33.4%,transparent 66.6%) 100% 0/300% 100% no-repeat;animation:abw 3.2s cubic-bezier(.35,.1,.25,1) .5s both}
+@keyframes abw{to{-webkit-mask-position:0 0;mask-position:0 0}}
+.ab-scroll{left:0;width:1440px;top:540px;text-align:center;font:500 11px/14px Poppins;letter-spacing:.14em;color:rgba(61,61,54,.75)}
+.ab-scroll svg{display:block;margin:10px auto 0}
+.ab-h{left:100px;top:125px;font-size:64px;line-height:75.5px;--ls:1.28px;color:rgba(61,61,54,.9);white-space:nowrap}
+.ab-p{left:100px;width:540px;font:300 19px/31px Poppins;color:var(--ink)}
+.ab-kid{left:700px;top:190px;width:390px;height:520px;object-fit:cover;mix-blend-mode:multiply}
+.ab-sun{left:690px;top:170px;width:160px;height:160px;border-radius:50%;background:#96332f;opacity:.85}
+.steps{left:100px;top:250px;width:800px;display:grid;grid-template-columns:1fr 1fr;gap:44px 60px}
+.steps b{display:block;font:700 44px/1 "Hiragino Mincho ProN","Yu Mincho",serif;color:var(--red)}
+.steps h3{margin-top:10px;font:500 22px/28px Poppins;color:#1d1b18}
+.steps p{margin-top:8px;font:400 15px/23px Poppins;color:#5d574b}
+.ab-sig{left:540px;top:200px;width:320px;height:130px;opacity:.6;mix-blend-mode:multiply}
+.ab-sig svg{width:100%;height:100%;overflow:visible}
+.frot.ab{top:380px}
+.talk{left:600px;top:470px;width:200px;height:44px;display:grid;place-items:center;color:var(--cream)}
+.talk svg{position:absolute;inset:0;width:100%;height:100%}
+.talk span{position:relative;font-size:20px;line-height:20px;--ls:2.4px}
+.topnav .solo{left:960px;width:300px;color:var(--red)}
+.topnav .solo span{opacity:.6}
+</style>
+</head>
+<body data-root="../">
+<div id="desk">
+  <div id="scroller"></div>
+  <div id="stage">
+    <div id="track" data-w="5040">
+      <div class="rod rod-l"><div class="rod-body"></div><div class="brocade"></div></div>
+      <section class="sec" data-x="0" data-w="1440"><div class="wall"><div class="canvas">
+        <div class="ab-flock"></div>
+        <p class="bf ab-line">In a world of templates, craft is rare.</p>
+        <p class="ab-scroll">SCROLL TO EXPLORE<svg viewBox="0 0 14 20" width="12" height="18"><rect x="1" y="1" width="12" height="18" rx="6" fill="none" stroke="#3c3c35" stroke-width="1.2"/><path d="M7 5 V8" stroke="#3c3c35" stroke-width="1.2" stroke-linecap="round"/></svg></p>
+      </div><div class="tex"></div></div></section>
+      <section class="sec" data-x="1440" data-w="1200"><div class="wall"><div class="canvas">
+        <h2 class="bf ab-h">Who we are</h2>
+        <p class="ab-p" style="top:250px">Your Studio is a small room of designers who also write the code. We started because we kept watching good drawings get lost on the way to the screen.</p>
+        <p class="ab-p" style="top:420px">So we do both halves. We sketch, prototype and build in the same week, with the same people, and the thing that ships is the thing we drew.</p>
+        <p class="ab-p" style="top:590px">We like slow, careful pages, quick experiments and plain words. Tea is involved.</p>
+        <div class="ab-sun"></div><img class="ab-kid" src="../assets/art/kid.jpg" alt="">
+      </div><div class="tex"></div></div></section>
+      <section class="sec" data-x="2640" data-w="1000"><div class="wall"><div class="canvas">
+        <h2 class="bf ab-h">How we work</h2>
+        <div class="steps">
+          <div><b>一</b><h3>One short call</h3><p>We listen first, then send a written plan with what we will make and when.</p></div>
+          <div><b>二</b><h3>Sketches in week one</h3><p>Decisions get made on real screens, not on slides about screens.</p></div>
+          <div><b>三</b><h3>Built by the same hands</h3><p>The people who drew it build it, so nothing is lost in handoff.</p></div>
+          <div><b>四</b><h3>Looked after</h3><p>After launch we stay close for small fixes and the next good idea.</p></div>
+        </div>
+      </div><div class="tex"></div></div></section>
+      <section class="sec" data-x="3640" data-w="1400"><div class="wall"><div class="canvas">
+        <img class="ft-bamboo" src="../assets/art/bamboo.jpg" alt="">
+        <div class="ab-sig"><svg viewBox="0 0 200 84"><g fill="none" stroke="#3d3d36" stroke-width="1.4" stroke-linecap="round"><path d="M14 30 L20 16 L26 26 L34 24 L40 12 L44 28 C50 34 46 44 36 46 C26 48 16 44 14 30Z"/><path d="M10 62 C50 70 120 70 190 56"/></g><text x="50" y="56" font-family="Allison,cursive" font-size="58" fill="#3d3d36">Your Studio</text></svg></div>
+        <div class="frot ab" id="frot" data-lines='["We don&apos;t do templates.","Yes, we sketch on paper first.","Every page starts as a drawing.","We answer emails within a day.","Small team, senior hands."]'>
+          <button class="fr-btn prev" type="button" aria-label="Previous"><svg viewBox="0 0 32 32"><path class="draw" pathLength="1" d="M16 3 C8 3 3 9 3 16 C3 24 9 29 16 29 C24 29 29 23 29 16 C29 9 24 4 17 3"/><g class="arr"><path d="M19 11 L13 16 L19 21"/></g></svg></button>
+          <div class="fr-cell"></div>
+          <button class="fr-btn next" type="button" aria-label="Next"><svg viewBox="0 0 32 32"><path class="draw" pathLength="1" d="M16 3 C8 3 3 9 3 16 C3 24 9 29 16 29 C24 29 29 23 29 16 C29 9 24 4 17 3"/><g class="arr"><path d="M13 11 L19 16 L13 21"/></g></svg></button>
+        </div>
+        <a class="talk" href="../#lets-talk"><svg viewBox="0 0 200 44" preserveAspectRatio="none"><path d="M4 8 C40 4 120 6 170 5 L190 3 L186 9 L198 10 L188 15 L199 20 L189 25 L198 31 L186 34 L194 40 L170 40 C120 43 50 42 6 41 C2 30 1 18 4 8Z" fill="#8b2a22"/></svg><span class="bf">Let's talk!</span></a>
+        <div class="ft-links">
+          <a class="ink-link" href="#" style="left:454px;width:107px"><span>Letters</span><svg class="loop" viewBox="0 0 157 114"><path pathLength="1" d="M112 30 C80 20 30 28 24 50 C18 72 54 86 88 84 C124 82 146 68 138 48 C130 34 108 28 92 30"/></svg></a>
+          <a class="ink-link" href="#" style="left:585px;width:123px"><span>Journal</span><svg class="loop" viewBox="0 0 173 114"><path pathLength="1" d="M124 30 C88 20 32 28 26 50 C20 72 60 86 96 84 C136 82 160 68 152 48 C144 34 120 28 102 30"/></svg></a>
+          <a class="ink-link" href="#" style="left:732px;width:101px"><span>Archive</span><svg class="loop" viewBox="0 0 151 114"><path pathLength="1" d="M108 30 C78 20 28 28 22 50 C16 72 50 86 84 84 C118 82 140 68 132 48 C126 34 104 28 88 30"/></svg></a>
+          <a class="ink-link" href="mailto:hello@yourstudio.example" style="left:858px;width:88px"><span>Email</span><svg class="loop" viewBox="0 0 138 114"><path pathLength="1" d="M98 30 C70 20 26 28 20 50 C14 72 46 86 76 84 C108 82 128 68 120 48 C114 34 94 28 80 30"/></svg></a>
+        </div>
+        <img class="ft-fox" src="../assets/art/fox.jpg" alt="">
+        <div class="crafted"><p>Crafted with 🖤</p><p>by Your Studio</p></div>
+      </div><div class="tex"></div></div></section>
+      <div class="rod rod-r"><div class="rod-body"></div><div class="brocade"></div></div>
+    </div>
+  </div>
+  <nav class="topnav" id="topnav"><a class="solo" href="../"><span class="bf">Know us better!</span></a></nav>
+  <nav class="enso"><a class="enso-btn" href="../" aria-label="Back to the scroll"><svg class="ring" viewBox="0 0 106 106" width="106" height="106"><path d="M53 14 A39 39 0 1 1 52.9 14" fill="none" stroke="#822222" stroke-width="7" opacity=".1"/><path id="ensoRing" pathLength="1" d="M53 14 A39 39 0 1 1 52.9 14" fill="none" stroke="#822222" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="1 2" stroke-dashoffset="1"/></svg><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 4 a4 4 0 1 0 .01 0 M4 21 C4 15 8 13 12 13 C16 13 20 15 20 21" fill="none" stroke="#822222" stroke-width="2" stroke-linecap="round"/></svg></span></a></nav>
+  <div class="edge edge-l"></div><div class="edge edge-r"></div>
+</div>
+<main id="phone">
+  <p class="ph-eye">Your Studio · Know us</p><h1 class="ph-h">Who we are</h1>
+  <p class="ph-p">A small room of designers who also write the code. We sketch, prototype and build in the same week, with the same people, and the thing that ships is the thing we drew.</p>
+  <p class="ph-links"><a href="../">← Back to the scroll</a><a href="mailto:hello@yourstudio.example">Email us →</a></p>
+</main>
+<script src="../vendor/lenis.min.js"></script>
+<script src="../js/inner.js"></script>
+</body>
+</html>
