@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Studio | Living, Breathing, Digital Experiences</title>
+<meta name="description" content="Your Studio is a fictional creative studio. A ditto rebuild for study.">
+<link rel="stylesheet" href="css/swiper-bundle.min.css">
+<link rel="stylesheet" href="css/site.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="home">
+<div class="anim--wrapper" id="anim-wrapper"><canvas class="anim-bkg" id="glcanvas"></canvas></div>
+
+<div class="page" id="page">
+  <header class="header" id="header">
+    <div class="header__lockup-zone" id="lockup-zone">
+      <div class="wordmark-lockup" id="wordmark">
+        <div class="wm__word wm__l" data-word="YOUR"></div>
+        <div class="wordmark-lockup__head" id="logo-mark">
+          <div class="circle"></div>
+          <canvas class="panda__head" id="studio-head" width="298" height="298"></canvas>
+        </div>
+        <div class="wm__word wm__r" data-word="STUDIO"></div>
+      </div>
+    </div>
+    <nav class="header__bar" id="header-bar">
+      <div class="navbar__cell">
+        <a href="#" class="header__menu text-navlink" id="menu-btn"><span class="menu-dots"><i></i><i></i><i></i><i></i></span><span class="roll">Menu</span></a>
+        <div class="navbar-alt__links">
+          <a class="text-navlink is-wide-only" href="work/"><span class="roll">Work</span></a>
+          <a class="text-navlink is-wide-only" href="about/"><span class="roll">About</span></a>
+          <a class="text-navlink is-wide-only" href="#services"><span class="roll">Services</span></a>
+          <a class="text-navlink is-wide-only" href="#blog"><span class="roll">Blog</span></a>
+        </div>
+      </div>
+      <div class="navbar__cell is-brand"></div>
+      <div class="navbar__cell is-mail"><a class="text-navlink" href="#" data-navform-open><span class="roll">Let’s talk</span></a></div>
+    </nav>
+    <div class="nav-menu" id="nav-menu">
+      <div class="nav-menu__list">
+        <a class="nav-menu__item text-title-l" href="work/">Work</a>
+        <a class="nav-menu__item text-title-l" href="about/">About</a>
+        <a class="nav-menu__item text-title-l" href="#services">Services</a>
+        <a class="nav-menu__item text-title-l" href="#blog">Blog</a>
+        <a class="nav-menu__item text-title-l" href="#" data-navform-open>Let’s talk</a>
+      </div>
+    </div>
+    <div class="nav-form" id="nav-form">
+      <div class="nav-form__scrim" data-navform-close="scrim"></div>
+      <div class="nav-form__panel" id="nav-form-panel">
+        <div class="nav-form__head">
+          <div class="nav-form__close-row"><a href="#" class="text-navlink nav-form__close" data-navform-close><span class="roll">Close</span></a></div>
+          <p class="text-serif-p nav-form__headline">Tell us a little about your project and book a discovery call to start shaping something people will remember.</p>
+        </div>
+        <form class="nav-form__form" id="nav-contact-form" onsubmit="event.preventDefault();this.classList.add('is-sent')">
+          <div class="nav-form__groups">
+            <div class="nav-form__group">
+              <div class="text-subtitle nav-form__group-label">What can we do for you?</div>
+              <div class="nav-form__chips">
+                <label class="chip"><input type="checkbox"><span class="text-subtitle chip__label">Web design</span></label>
+                <label class="chip"><input type="checkbox"><span class="text-subtitle chip__label">App design</span></label>
+                <label class="chip"><input type="checkbox"><span class="text-subtitle chip__label">Branding</span></label>
+                <label class="chip"><input type="checkbox"><span class="text-subtitle chip__label">Motion</span></label>
+                <label class="chip"><input type="checkbox"><span class="text-subtitle chip__label">Other</span></label>
+              </div>
+            </div>
+            <div class="nav-form__group">
+              <div class="text-subtitle nav-form__group-label">Project timeline</div>
+              <div class="nav-form__chips">
+                <label class="chip"><input type="radio" name="t"><span class="text-subtitle chip__label">3 months</span></label>
+                <label class="chip"><input type="radio" name="t"><span class="text-subtitle chip__label">6 months</span></label>
+                <label class="chip"><input type="radio" name="t"><span class="text-subtitle chip__label">12 months</span></label>
+                <label class="chip"><input type="radio" name="t"><span class="text-subtitle chip__label">Longer</span></label>
+                <label class="chip"><input type="radio" name="t"><span class="text-subtitle chip__label">Not sure yet</span></label>
+              </div>
+            </div>
+          </div>
+          <div class="nav-form__fields">
+            <div class="nav-form__grid">
+              <div class="field"><input class="text-cta field__input" placeholder="Name" required><label class="text-cta field__label">Name</label></div>
+              <div class="field"><input class="text-cta field__input" type="email" placeholder="Email" required><label class="text-cta field__label">Email</label></div>
+              <div class="field"><input class="text-cta field__input" placeholder="Phone number"><label class="text-cta field__label">Phone number</label></div>
+              <div class="field"><input class="text-cta field__input" placeholder="Company"><label class="text-cta field__label">Company</label></div>
+            </div>
+            <div class="field is-area"><textarea class="text-cta field__input" placeholder="Message"></textarea><label class="text-cta field__label">Message</label></div>
+          </div>
+          <button class="form-submit" type="submit"><span class="form-submit__box text-cta">Send message</span><span class="form-submit__icon text-cta">→</span></button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero-statement" id="hero-statement">
+    <div class="hero-statement__row">
+      <div class="flex--expand">
+        <h1 class="text-serif-p hero-statement__statement" id="tagline">We are the design studio for brands that love their people, and we make the moments that prove it.</h1>
+      </div>
+    </div>
+    <div class="hero-statement__visual-clip"></div>
+    <div class="hero-statement__logos" id="logos">
+      <div class="text-subtitle">trusted by:</div>
+      <div class="hero-statement__logos-clip">
+        <div class="hero-statement__logo-stripe" id="logo-stripe"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="statement--wrapper" id="statement-wrapper">
+   <div class="statement__sticky">
+    <section class="statement old-screen" id="old-screen">
+      <div class="statement__stats">
+        <div class="statement__stat"><div class="text-subtitle is-light" data-type>11 years and counting</div><div class="text-subtitle is-gray" data-type>300 years of combined craft</div></div>
+        <div class="statement__stat is-mid"><div class="text-subtitle is-light" data-type>Online across 4 timezones</div><div class="text-subtitle is-gray" data-type>EST, CST, PST, CET</div></div>
+        <div class="statement__stat is-end"><div class="text-subtitle is-light" data-type>Fluent in 12 languages</div><div class="text-subtitle is-gray" data-type>including CSS &amp; GLSL</div></div>
+      </div>
+      <div class="statement__body">
+        <p class="text-serif-l ghost" aria-hidden="true"><span>Good work answers the brief.<br>Great work moves people.<br>We do both.</span></p>
+        <p class="statement__text" id="old-text"><span data-type>Good work answers the brief.</span><br><span data-type>Great work moves people.</span><br><span class="accent" data-type>We do both.</span></p>
+      </div>
+      <div class="statement__crt"></div>
+    </section>
+    <section class="statement new-screen" id="new-screen">
+      <div class="statement__stats">
+        <div class="statement__stat"><div class="text-subtitle">11 years and counting</div><div class="text-subtitle is-gray">300 years of combined craft</div></div>
+        <div class="statement__stat is-mid"><div class="text-subtitle">Online across 4 timezones</div><div class="text-subtitle is-gray">EST, CST, PST, CET</div></div>
+        <div class="statement__stat is-end"><div class="text-subtitle">Fluent in 12 languages</div><div class="text-subtitle is-gray">including CSS &amp; GLSL</div></div>
+      </div>
+      <div class="statement__body">
+        <p class="text-serif-l statement__text">Good work answers the brief.<br>Great work moves people.<br><span class="accent">We do both.</span></p>
+      </div>
+    </section>
+   </div>
+  </div>
+
+  <section class="featured-cases" id="work">
+    <h2 class="text-title-m">featured case studies</h2>
+    <div class="featured-cases__list" id="cases"></div>
+    <a class="action-primary" href="work/"><span class="action-primary__label"><span class="button__bkg"></span><span class="text-cta">See more of our work</span></span><span class="action-primary__icon"><span class="button__bkg"></span><span class="text-cta arr">→</span><span class="text-cta arr arrow-before">→</span></span></a>
+  </section>
+
+  <section class="services" id="services">
+    <h2 class="text-title-m">What we do</h2>
+    <div class="services__track" id="services-track"></div>
+    <div class="services__cta"><a class="action-primary" href="#" data-navform-open><span class="action-primary__label"><span class="button__bkg"></span><span class="text-cta">let’s discuss your needs</span></span><span class="action-primary__icon"><span class="button__bkg"></span><span class="text-cta arr">→</span><span class="text-cta arr arrow-before">→</span></span></a></div>
+  </section>
+
+  <section class="team" id="team">
+    <div class="team__intro">
+      <h2 class="text-serif-l">Proud to be a little bit odd.</h2>
+      <p class="text-body-r">Honestly. It is the best word for a group of people like us.</p>
+    </div>
+    <div class="team__slider">
+      <div class="team__carousel swiper" id="team-carousel"><div class="swiper-wrapper" id="team-wrapper"></div></div>
+      <div class="slider-nav">
+        <button class="slider-nav__btn" id="team-prev" aria-label="Previous"><span class="button__bkg"></span><span class="text-cta">←</span></button>
+        <button class="slider-nav__btn" id="team-next" aria-label="Next"><span class="button__bkg"></span><span class="text-cta">→</span></button>
+      </div>
+    </div>
+    <div class="team__outro">
+      <div class="text-subtitle is-light team__outro-label">When we aren’t pushing pixels, we’re</div>
+      <div class="team__passion-flow"><div class="team__passion-list" id="passion-list"></div></div>
+    </div>
+  </section>
+
+  <section class="blog" id="blog">
+    <h2 class="text-title-m">our Latest Thoughts</h2>
+    <div class="blog__track" id="blog-track"></div>
+    <div class="blog__cta">
+      <div class="blog__arrows"><button class="slider-nav__btn is-dark" id="blog-prev">←</button><button class="slider-nav__btn is-dark" id="blog-next">→</button></div>
+      <a class="action-primary" href="blog/"><span class="action-primary__label"><span class="button__bkg"></span><span class="text-cta">read more</span></span><span class="action-primary__icon"><span class="button__bkg"></span><span class="text-cta arr">→</span><span class="text-cta arr arrow-before">→</span></span></a>
+    </div>
+  </section>
+
+  <footer class="footer" id="footer">
+    <div class="footer__cta">
+      <div class="footer__cta-box">
+        <div class="footer__cta-title"><div class="text-serif-p">Love your audience?</div><div class="text-serif-p">Get in touch</div></div>
+        <div class="footer__cta-list">
+          <a class="text-navlink is-light is-footer" href="mailto:hello@yourstudio.example">hello@yourstudio.example</a>
+          <a class="text-navlink is-light is-footer" href="#">+1 555 010 0199</a>
+        </div>
+      </div>
+    </div>
+    <div class="wordmark-lockup is-footer" id="footer-wordmark">
+      <div class="wm__word wm__l" data-word="YOUR"></div>
+      <div class="wordmark-lockup__head is-footer"><img class="footer-head" id="footer-head" alt=""></div>
+      <div class="wm__word wm__r" data-word="STUDIO"></div>
+    </div>
+    <div class="footer__links">
+      <div class="footer__links-grid">
+        <div class="footer__col"><div class="text-subtitle">Work</div><div class="footer__col-list"><a class="text-navlink is-gray" href="work/">Case studies</a><a class="text-navlink is-gray" href="work/">Shots</a></div></div>
+        <div class="footer__col"><div class="text-subtitle">Studio</div><div class="footer__col-list"><a class="text-navlink is-gray" href="about/">About us</a><a class="text-navlink is-gray" href="#blog">Blog</a><a class="text-navlink is-gray" href="#" data-navform-open>Contact us</a></div></div>
+        <div class="footer__col"><div class="text-subtitle">Industry expertise</div><div class="footer__col-list"><a class="text-navlink is-gray" href="#">Finance</a><a class="text-navlink is-gray" href="#">Climate</a><a class="text-navlink is-gray" href="#">Health</a></div></div>
+        <div class="footer__col"><div class="text-subtitle">Design</div><div class="footer__col-list"><a class="text-navlink is-gray" href="#">Design discovery</a><a class="text-navlink is-gray" href="#">Web experiences</a><a class="text-navlink is-gray" href="#">Design systems</a><a class="text-navlink is-gray" href="#">Illustration &amp; 3D</a><a class="text-navlink is-gray" href="#">Visual identity</a></div></div>
+        <div class="footer__col"><div class="text-subtitle">Development</div><div class="footer__col-list"><a class="text-navlink is-gray" href="#">Web development</a><a class="text-navlink is-gray" href="#">Ecommerce</a><a class="text-navlink is-gray" href="#">Immersive 3D</a></div></div>
+        <div class="footer__col"><div class="text-subtitle">Motion</div><div class="footer__col-list"><a class="text-navlink is-gray" href="#">Explainer &amp; promo videos</a><a class="text-navlink is-gray" href="#">Content creation</a></div></div>
+      </div>
+      <div class="footer__meta">
+        <div class="footer__meta-col"><div class="footer__logo-box"><svg class="badge" viewBox="0 0 120 20" width="120" height="20"><rect x="0" y="3" width="14" height="14" rx="3" fill="none" stroke="#fcfbff" stroke-width="2"/><circle cx="7" cy="10" r="2.5" fill="#fcfbff"/><text x="20" y="15" fill="#fcfbff" font-family="Inter,sans-serif" font-weight="800" font-size="13">Makers Guild</text></svg></div><div class="text-body-s">Independent Makers Guild</div></div>
+        <div class="footer__meta-mid">
+          <div class="footer__col is-fixed"><div class="text-subtitle">Social</div><div class="footer__col-list"><a class="text-navlink is-gray" href="#">linkedin</a><a class="text-navlink is-gray" href="#">behance</a><a class="text-navlink is-gray" href="#">dribbble</a><a class="text-navlink is-gray" href="#">instagram</a></div></div>
+          <div class="footer__col is-fixed"><div class="text-subtitle">Elsewhere</div><div class="footer__col-list"><a class="text-navlink is-gray" href="#">awards</a><a class="text-navlink is-gray" href="#">design journal</a><a class="text-navlink is-gray" href="#">newsletter</a></div></div>
+        </div>
+        <div class="footer__meta-col is-right"><div class="footer__logo-box"><svg class="badge" viewBox="0 0 110 20" width="110" height="20"><circle cx="9" cy="10" r="7.5" fill="none" stroke="#fcfbff" stroke-width="2"/><path d="M3 10h12M9 3c3 3 3 11 0 14M9 3c-3 3-3 11 0 14" stroke="#fcfbff" fill="none" stroke-width="1.4"/><text x="22" y="15" fill="#fcfbff" font-family="Inter,sans-serif" font-weight="800" font-size="12" letter-spacing="1">FARNET</text></svg></div><div class="text-body-s">Farnet partner: one of many studios</div></div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script src="js/vendor/gsap.min.js"></script>
+<script src="js/vendor/ScrollTrigger.min.js"></script>
+<script src="js/vendor/lenis.min.js"></script>
+<script src="js/vendor/swiper-bundle.min.js"></script>
+<script src="js/vendor/matter.min.js"></script>
+<script src="js/content.js"></script>
+<script src="js/art.js"></script>
+<script src="js/transition.js"></script>
+<script src="js/main.js"></script>
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
+<script type="module" src="js/hero3d.js"></script>
+</body>
+</html>
