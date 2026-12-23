@@ -177,20 +177,28 @@ function setLabels(on) {
   });
 }
 const LAB = [[0.506, 0.247], [0.66, 0.39], [0.12, 0.52], [0.277, 0.653]];
-function drawRings(u, W, H) {
-  const k = Math.min(W / 1440, H / 900) * (W < 768 ? 1.5 : 1);
-  const op = sstep(4.1, 4.4, u) * (1 - sstep(5.75, 6.0, u));
-  if (op <= 0.001) { if (rings.innerHTML) rings.innerHTML = ''; return; }
-  const cx = W / 2, cy = H * 0.567, t = performance.now() / 1000; let s = '';
-  const hole = sstep(5.45, 5.85, u);
-  for (let i = 0; i < 6; i++) {
-    const f = ((i + t * 0.35) % 6) / 6, dy = (f - 0.5) * 280 * k;
-    const prof = Math.sqrt(Math.max(0, 1 - (dy / (150 * k)) ** 2));
-    const rx = (110 + 45 * prof) * k * (1 + hole * 0.2), ry = rx * 0.12;
-    const o = op * Math.sin(f * Math.PI) * (hole > 0.5 && f < 0.75 ? 0 : 1);
-    s += `<ellipse cx="${cx}" cy="${cy + dy}" rx="${rx}" ry="${ry}" stroke="#C0FE04" stroke-width="1.6" fill="none" opacity="${(o * 0.9).toFixed(3)}"/>`;
-  }
-  rings.innerHTML = s;
+// lime rings: 7 ellipses on a 300 px sphere profile, 50 px apart; they enter one by one from the top (scroll 0-300 of
+// 945), cycle downward (300-600), then leave at the bottom (600-945). Scroll progress = (u - 4) / 2 inside stage 4-6.
+rings.setAttribute('viewBox', '0 0 344 344');
+rings.innerHTML = '<defs><clipPath id="rclip"><polygon points="20,22 324,22 324,322 20,322"/></clipPath></defs><g clip-path="url(#rclip)">' +
+  Array.from({ length: 7 }, () => '<ellipse cx="172" cy="22" rx="0" ry="0" stroke="#C0FE04" stroke-width="2" fill="none" vector-effect="non-scaling-stroke" visibility="hidden"/>').join('') + '</g>';
+const ringEls = [...rings.querySelectorAll('ellipse')], ringProf = (h) => { const b = h - 150, c = 22500 - b * b; return c > 0 ? Math.sqrt(c) : 0; };
+function drawRings(u) {
+  const on = u >= 4 && u < 6; rings.style.display = on ? '' : 'none';
+  if (!on) return;
+  const c = Math.max(0, Math.min(1, (u - 4) / 2)) * 945, used = [];
+  let stage = 0, e = c;
+  if (c > 300) { if (c <= 600) { stage = 1; e = c - 300; } else { stage = 2; e = c - 600; } }
+  const f = stage === 0 ? (e / 50) | 0 : 0;
+  ringEls.forEach((el, b) => {
+    let h = 0, vis = false;
+    if (stage === 0) { if (e >= 50 * b) { h = e - (Math.min(f, 6) - b) * 50; vis = h > 0 && h < 300; } }
+    else if (stage === 1) { h = ((e + 50 * b) % 300 + 300) % 300; vis = h > 0 && h < 300; }
+    else { h = e + 50 * b; vis = h > 0 && h < 300; }
+    const rx = vis ? ringProf(h) : 0;
+    if (!vis || rx <= 0 || used.some((v) => Math.abs(v - h) < 0.5)) { el.setAttribute('visibility', 'hidden'); return; }
+    used.push(h); el.setAttribute('visibility', 'visible'); el.setAttribute('cy', 22 + h); el.setAttribute('rx', rx); el.setAttribute('ry', 0.1 * rx);
+  });
 }
 
 // ---------- per-frame UI ----------
@@ -204,12 +212,12 @@ function ui(time) {
   const p = max > 0 ? y / max : 0; sthumb.setAttribute('d', `M 16 ${6 + p * 168} V ${26 + p * 168}`);
   const u = (y - stkTop) / H;
   if (started) {
-    setPhase(u < -0.1 ? null : u < 2.2 ? 'A' : u < 4.05 ? 'B' : u < 6.1 ? null : u < 7.75 ? 'D' : null);
-    setLabels(u >= 4.15 && u < 6.05);
+    setPhase(u < -0.2 ? null : u < 2 ? 'A' : u < 4 ? 'B' : u < 6 ? null : u < 8 ? 'D' : null);
+    setLabels(u >= 4 && u < 6);
     const fm = y > footTop - H * 0.5; if (fm !== footMode) { footMode = fm; updClock(true); }
   }
   if (labOn) labels.forEach((l, i) => { const k = W < 768 ? 0.9 : 1; l.style.transform = `translate(${Math.min(LAB[i][0] * W, W - l.offsetWidth - 16) * k + (1 - k) * 16}px,${LAB[i][1] * H}px)`; });
-  drawRings(u, W, H);
+  drawRings(u);
   cur.classList.toggle('on', W >= 1024 && y > H * 0.9 && y < footTop - H * 0.3);
   requestAnimationFrame(ui);
 }
@@ -217,10 +225,10 @@ function ui(time) {
 // ---------- boot ----------
 let started = false;
 const fill = $('#loadfill'), loaderEl = $('#loader');
-const helloPts = await (await fetch('assets/hello.json')).json();
+const helloData = await (await fetch('assets/hello.json')).json();
 const imgEls = $$('.js-gl');
 scene = createScene({
-  canvas: $('#gl'), scroller, helloPts, imgEls, footerEl: $('#contact'), stkEl: stk, words: ['FOCUS', 'FLAIR'],
+  canvas: $('#gl'), scroller, helloData, imgEls, footerEl: $('#contact'), stkEl: stk, words: ['FOCUS', 'FLAIR'],
   stickerUrls: Array.from({ length: 12 }, (_, i) => `assets/stickers/s${String(i + 1).padStart(2, '0')}.png`),
   onProgress: () => {},
 });
@@ -231,12 +239,12 @@ await document.fonts.ready; await Promise.all(['400 16px tronica-mono', '700 16p
 fill.style.width = '50%';
 scene.makeBalloon(); scene.start();
 await new Promise((r) => { const chk = () => { const [d, p] = scene.pendingCount(); if (d >= p || performance.now() - tStart > 8000) r(); else setTimeout(chk, 50); }; chk(); });
-await new Promise((r) => setTimeout(r, Math.max(0, 900 - (performance.now() - tStart))));
+await new Promise((r) => setTimeout(r, Math.max(0, 1750 - performance.now(), 900 - (performance.now() - tStart))));
 fill.style.width = '100%';
 await new Promise((r) => setTimeout(r, 560));
 loaderEl.style.opacity = '0';
 await new Promise((r) => setTimeout(r, 260));
-app.classList.remove('is-hidden'); $('#glwrap').classList.add('on'); measure(); started = true;
+app.classList.remove('is-hidden'); $('#glwrap').classList.add('on'); measure(); started = true; scene.ready(); window.__scene = scene;
 // reveal: header + hero scramble
 $$('header [data-scr], .hrow1 [data-scr]').forEach((el) => scramble(el, null, { delay: 0 }));
 $$('.h-big [data-scr]').forEach((el, i) => scramble(el, null, { delay: [0, 450, 1050][i] }));
