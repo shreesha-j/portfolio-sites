@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Careers — Your Studio</title>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body data-page="careers" class="pg">
+<main>
+  <section class="cr-hero"><p class="mono ab-lab2">● Careers</p>
+    <p class="big split">Studio spirit is the energy our team runs on. It's an attitude, a way of working and a set of habits that push us to question what's possible. From day one we set out to build the place we always wanted to work but could never quite find — bringing together unusually talented, generous and forward-looking people.</p>
+    <a class="btn" href="#roles">View open roles</a></section>
+  <section class="cr-val"><p class="mono">● Studio people are</p><h3>Respected</h3><p>We shape roles around people, not people around roles. We look for skills and points of view that complement and challenge our own, and give every voice room to change the work.</p><canvas class="vfig"></canvas></section>
+  <section class="cr-val"><p class="mono">● Studio people are</p><h3>Trusted</h3><p>The best work comes from people who own their decisions. We trust our team to manage their time, pick their paths and bring their best ideas to everything they touch.</p><canvas class="vfig"></canvas></section>
+  <section class="cr-val"><p class="mono">● Studio people are</p><h3>Unrivalled</h3><p>We stay a step ahead of what's expected on every project. We celebrate people whose craft, ownership and ambition keep raising the bar for all of us.</p><canvas class="vfig"></canvas></section>
+  <section class="cr-roles" id="roles"><p class="mono" style="grid-column:1/span 2">● Open</p><h2>Roles we're looking for:</h2>
+    <div class="cr-cards">
+      <a class="cr-card" href="#contact"><div><p class="mono">Technology</p><h4>Creative Developer (LIS)</h4></div><span class="arr">→</span></a>
+      <a class="cr-card" href="#contact"><div><p class="mono">Partnerships</p><h4>Senior Producer (SYD)</h4></div><span class="arr">→</span></a>
+      <a class="cr-card" href="#contact"><div><p class="mono">Creative</p><h4>Design Lead (LIS)</h4></div><span class="arr">→</span></a>
+      <a class="cr-card" href="#contact"><div><p class="mono">Creative</p><h4>Motion Designer (LIS)</h4></div><span class="arr">→</span></a>
+    </div>
+    <p class="cr-wild" id="contact">Not seeing the right role? If none of the openings fit but you think you'd thrive here, we'd still love to hear from you. Send us an open application.</p>
+    <div class="cr-cards"><a class="cr-card" href="#contact"><div><p class="mono">Wildcard</p><h4>Open submissions</h4></div><span class="arr">→</span></a></div>
+  </section>
+</main>
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/pages.js"></script>
+<script>
+(() => {
+  const YS = window.YS;
+  document.querySelectorAll('.split').forEach((el) => { YS.split(el); YS.lineStagger(el, 0.07); });
+  YS.observe();
+  document.querySelectorAll('.vfig').forEach((c, i) => YS.particleFigure(c, { count: 6000, spin: 0.35 + i * 0.1, scale: 0.55, tilt: (i - 1) * 0.4 }));
+  YS.footer(document.body);
+})();
+</script>
+</body>
+</html>
