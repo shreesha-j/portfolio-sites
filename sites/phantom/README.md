@@ -37,6 +37,14 @@ used only as pixels, UI mockups, landscapes, patterns, abstract fields), procedu
 figure), canvas-drawn label atlases and invented client wordmarks, points sampled from the figure SDF. No reference
 images, video, 3D model (their dude.glb), audio, logo or icons are used. Copy is original.
 
+### Rendered media (main-session review pass)
+- `tools/make_ai_jobs.py` writes the jobs: prompts, seeds and the palette colour for each tile and gallery image.
+- The ditto-real-art skill's `tools/sdxl_gen.py` renders them locally with SDXL 1.0 inpainting (OpenRAIL++-M). Products, characters and abstract scenes start from the palette colour at strength 0.9 so the backdrops stay vivid.
+- Cut-out tiles are matted with BiRefNet (`local.py cut`).
+- `make_assets.py` uses `_work/ai/*.png` when present and falls back to its code-drawn art otherwise.
+- Posters keep their code-set title over a photographic key visual.
+- All people in the images are invented. No brands or logos.
+
 ## Fonts
 Helvetica Now Display (commercial) → **Inter Tight** 400/500/700/800 (Google Fonts, OFL).
 ballinger-mono (Adobe, commercial) → **DM Mono** 400/500 (Google Fonts, OFL).
@@ -49,8 +57,10 @@ rounds, 1 phone round. ERRORS: [] on all pages.
 ## Deliberate differences
 - Three.js/R3F replaced by hand-written WebGL2 (same maths); mascot is a "Y" figure, not their ghost.
 - Intro timing is fixed (≈4.4 s to reveal); the original's varies with network.
-- Grid art is flat/code-drawn rather than photographic; 89 projects in 3 atlases like theirs, "video" cells are shaders.
+- 89 projects in 3 atlases like theirs. Products, characters, abstract scenes, landscapes, posters and cut-outs are photographic or 3D-looking renders made locally. UI screens and patterns stay code-drawn, and "video" cells are shaders.
 - About keeps hero, image marquee, intro, zones, image pair, partner wordmarks, studios, team statement with particle
   figure and footer; the awards physics drop and founder point-cloud portrait are omitted. Careers is complete.
 - Lenis is replaced by a small lerp wheel scroller; returning to Work in the same session skips the intro (SPA-like).
 - 1 px grid-line visibility (horizontal vs vertical) is sub-pixel aliasing and can differ from the reference.
+
+Review pass (main session): the original's grid is photographic campaign imagery, and the rebuild's code-drawn tiles looked plain next to it (with faceted shading at 2x). The grid and gallery now use locally rendered media; side-by-side and 2x checks redone.

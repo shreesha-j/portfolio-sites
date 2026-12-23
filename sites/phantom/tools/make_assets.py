@@ -166,12 +166,16 @@ def art_product(p, r, w, cut=False):
         return out, m
     return out, None
 
-def art_poster(p, r, w):
+def art_poster(p, r, w, bg=None):
     c1, c2, c3 = PALETTES[p['pal']]
-    im = Image.new('RGB', (w, w), c1); d = ImageDraw.Draw(im)
-    for k in range(r.randint(2, 5)):
-        x, y, s = r.uniform(0, w), r.uniform(0, w), r.uniform(w * 0.1, w * 0.5)
-        (d.ellipse if r.random() < 0.6 else d.rectangle)([x - s, y - s, x + s, y + s], fill=c2 if k % 2 else c3)
+    if bg is not None:  # photographic key visual (rendered locally), darkened at the top so the title reads
+        g = np.linspace(0.55, 1.0, w)[:, None, None].clip(0, 1); g = np.where(np.arange(w)[:, None, None] < w * 0.6, g, 1.0)
+        im = Image.fromarray(np.clip(bg * g, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im); c1 = (30, 30, 30); c3 = (255, 255, 255)
+    else:
+        im = Image.new('RGB', (w, w), c1); d = ImageDraw.Draw(im)
+        for k in range(r.randint(2, 5)):
+            x, y, s = r.uniform(0, w), r.uniform(0, w), r.uniform(w * 0.1, w * 0.5)
+            (d.ellipse if r.random() < 0.6 else d.rectangle)([x - s, y - s, x + s, y + s], fill=c2 if k % 2 else c3)
     words = p['title'].upper().split()
     f = font(r.randrange(len(FONTS)), int(w * r.uniform(0.13, 0.2)))
     y = w * r.uniform(0.12, 0.3)
@@ -259,10 +263,27 @@ def art_pattern(p, r, w):
             else: d.rounded_rectangle([x + s * .1, y + s * .1, x + s * .9, y + s * .9], radius=s * .3, fill=col)
     return np.array(im, float), None
 
-def render(p, w=W, kind=None, seed=None):
+AI = os.path.join(ROOT, '_work', 'ai')  # locally rendered media (tools/make_ai_jobs.py); code-drawn art when missing
+
+def ai_img(name, w):
+    f = os.path.join(AI, name + '.png')
+    return np.array(Image.open(f).convert('RGB').resize((w, w), Image.LANCZOS), float) if name and os.path.exists(f) else None
+
+def ai_cut(name, w):
+    f = os.path.join(AI, name + '_cut.png')
+    if not name or not os.path.exists(f): return None
+    a = np.array(Image.open(f).convert('RGBA').resize((w, w), Image.LANCZOS)); m = a[..., 3] > 127; rgb = a[..., :3].astype(float); rgb[~m] = 0
+    return rgb, m
+
+def render(p, w=W, kind=None, seed=None, ai=None):
     r = random.Random(seed if seed is not None else p['seed'])
     k = kind or p['kind']
-    if k == 'product': rgb, m = art_product(p, r, w)
+    img = ai_img(ai, w) if k in ('product', 'character', 'abstract', 'landscape', 'poster') else None
+    cut = ai_cut(ai, w) if k == 'cutout' else None
+    if cut is not None: rgb, m = cut
+    elif img is not None and k == 'poster': rgb, m = art_poster(p, r, w, bg=img)
+    elif img is not None: rgb, m = img, None
+    elif k == 'product': rgb, m = art_product(p, r, w)
     elif k == 'cutout': rgb, m = art_product(p, r, w, cut=True)
     elif k == 'poster': rgb, m = art_poster(p, r, w)
     elif k == 'ui': rgb, m = art_ui(p, r, w)
@@ -281,7 +302,7 @@ for at in (0, 1):
     rgb = Image.new('RGB', (S * 6, S * 6)); al = Image.new('L', (S * 6, S * 6))
     for p in projects:
         if p['atlas'] != at: continue
-        c, m = render(p)
+        c, m = render(p, ai=f"t{p['id']:02d}")
         ci = Image.fromarray(c).resize((S, S), Image.LANCZOS); mi = Image.fromarray(m).resize((S, S), Image.LANCZOS)
         rgb.paste(ci, (p['cx'] * S, p['cy'] * S)); al.paste(mi, (p['cx'] * S, p['cy'] * S))
         a = np.array(ci, float); mm = np.array(mi) > 127
@@ -299,7 +320,7 @@ for p in projects:
 GK = ['product', 'abstract', 'landscape', 'character', 'ui', 'cutout', 'pattern', 'product']
 for g in range(24):
     p = dict(projects[(g * 11) % 72]); p['pal'] = (g * 5) % len(PALETTES)
-    c, _ = render(p, w=2800, kind=GK[g % len(GK)], seed=9000 + g)  # 2x supersampled, then downsampled (no jaggies)
+    c, _ = render(p, w=2800, kind=GK[g % len(GK)], seed=9000 + g, ai=f'g{g:02d}')  # 2x supersampled, then downsampled (no jaggies)
     Image.fromarray(c).resize((1400, 1400), Image.LANCZOS).save(f'{A}/gallery-{g:02d}.jpg', quality=86)
 
 data = dict(clients=[dict(name=c[0], font=c[1], weight=c[2], italic=c[3], case=c[4], mark=c[5]) for c in CLIENTS],
