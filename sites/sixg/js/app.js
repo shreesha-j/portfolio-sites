@@ -54,29 +54,48 @@ loader.querySelector('canvas').style.display = 'none';
 loader.appendChild(lmark);
 loader.style.perspective = '1100px';
 const lTop = lmark.querySelector('.logo-top'), lBottom = lmark.querySelector('.logo-bottom');
-for (const g of [lTop, lBottom]) if (g) { g.style.transformBox = 'fill-box'; g.style.transformOrigin = '50% 50%'; }
-const L = { in: 1.8, rest: 2.5, outAt: Infinity, out: 0.32, gone: false };
+if (lTop) { lTop.style.transformBox = 'fill-box'; lTop.style.transformOrigin = '50% 50%'; }
+// The mark's flight, read off the original's frames (60 fps): seconds since it starts, its scale against the
+// resting size, the 2x2 shape it is drawn with (a b c d, a shear that reads as a turn in perspective) and its
+// offset on a 1600 x 900 frame. At rest it is still and flat; the exit grows and shears it through the camera.
+const FLY_IN = [[0, 21.84], [0.033, 16.82], [0.067, 12.09], [0.1, 8.24], [0.133, 5.65], [0.167, 4.24], [0.2, 3.66], [0.233, 3.0], [0.267, 2.36], [0.3, 1.87],
+  [0.333, 1.49], [0.367, 1.245], [0.4, 1.141], [0.433, 1.109], [0.467, 1.084], [0.5, 1.063], [0.533, 1.046], [0.567, 1.033], [0.6, 1.022], [0.633, 1.013], [0.667, 1.007], [0.7, 1.003], [0.767, 1]];
+const IN_SHAPE = [[0, [1.05, -0.15, -0.65, 1.04, -7.4, -6.3]], [0.067, [1.04, -0.34, -1.12, 1.33, -7.4, -5.4]], [0.133, [1.1, -0.53, -1.58, 1.68, -6.2, -4.4]], [0.2, [1.06, -0.5, -1.45, 1.64, -3.9, -3.5]],
+  [0.267, [0.97, -0.32, -0.92, 1.33, -1.3, -3.4]], [0.333, [0.95, -0.11, -0.32, 1.09, 1.3, -3.2]], [0.4, [1, 0, 0, 1, 0, 0]]];
+const FLY_OUT = [[0, 1], [0.017, 1.021], [0.05, 1.2], [0.083, 1.596], [0.117, 2.284], [0.15, 3.37], [0.183, 5.0], [0.217, 7.38], [0.25, 10.75], [0.283, 15.42], [0.317, 21.75]];
+const OUT_SHAPE = [[0, [1, 0, 0, 1, 0, 0]], [0.083, [0.965, -0.055, -0.033, 1.04, -1.3, 15.9]], [0.183, [0.88, -0.21, -0.13, 1.16, 2.8, 27.1]], [0.25, [0.84, -0.31, -0.19, 1.26, 7.3, 27.1]], [0.317, [0.82, -0.39, -0.24, 1.34, 11.5, 26.2]]];
+function track(tab, t) {
+  if (t <= tab[0][0]) return tab[0][1];
+  for (let i = 1; i < tab.length; i++) if (t <= tab[i][0]) {
+    const [t0, a] = tab[i - 1], [t1, b] = tab[i], u = (t - t0) / (t1 - t0);
+    return Array.isArray(a) ? a.map((x, k) => x + (b[k] - x) * u) : Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * u);
+  }
+  return tab[tab.length - 1][1];
+}
+const L = { in: 1.58, outAt: Infinity, out: 0.317, gone: false };
 function drawLoader(t) {
   if (L.gone) return;
-  const restW = 380 * Math.max(innerWidth / 1600, innerHeight / 900);
+  const o = Math.max(innerWidth / 1600, innerHeight / 900), restW = 380 * o;
   lmark.style.width = restW.toFixed(1) + 'px';
   if (t < L.in) { lmark.style.opacity = '0'; return; }
-  lmark.style.opacity = '1';
-  const k = t - L.in;
-  // fly in: from far past the camera, settling fast
-  const near = Math.exp(-k / 0.1);
-  let s = 1 + 0.35 * Math.exp(-k / 0.3) + 8 * Math.exp(-k / 0.04), rx = 30 - 60 * near, ry = -9 + 40 * near, rz = -7 + 30 * near;
-  // at rest it keeps turning a little in perspective
-  rx += Math.sin(k * 1.3) * 6 * (1 - near); ry += Math.sin(k * 0.9 + 0.6) * 9 * (1 - near); rz += Math.sin(k * 0.7) * 2;
-  let split = 6 * near + 1.2 * Math.sin(k * 1.1);
-  if (t > L.outAt) {
-    const o = clamp((t - L.outAt) / L.out, 0, 1), e = o * o * o * o;
-    s *= 1 + 0.17 * Math.min(1, o * 3) + 40 * e; rx += 30 * e; ry -= 14 * e; split += 10 * e;
-    if (o >= 1) { lmark.style.opacity = '0'; return; }
+  let s, m, topShift = 0, top = null;
+  if (t < L.outAt) {
+    const k = t - L.in;
+    s = track(FLY_IN, k); m = track(IN_SHAPE, k);
+    topShift = -12 * Math.max(0, 1 - k / 0.4);                    // the upper stroke catches up as it lands
+  } else {
+    const k = t - L.outAt;
+    if (k >= L.out) { lmark.style.opacity = '0'; return; }
+    s = track(FLY_OUT, k); m = track(OUT_SHAPE, k);
+    const e = Math.min(1, k / L.out) ** 2;                        // and tears away from the lower one on the way out
+    top = [1 + 0.85 * e, 0.53 * e, 1.3 * e, 1 - 0.27 * e, 10.5 * e, 6.2 * e];
   }
-  lmark.style.transform = `translate(-50%, -50%) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${s.toFixed(4)})`;
-  if (lTop) lTop.style.transform = `translate(${(-split * 0.4).toFixed(2)}px, ${(-split * 0.25).toFixed(2)}px) rotate(${(-split * 0.3).toFixed(2)}deg)`;
-  if (lBottom) lBottom.style.transform = `translate(${(split * 0.4).toFixed(2)}px, ${(split * 0.25).toFixed(2)}px) rotate(${(split * 0.3).toFixed(2)}deg)`;
+  lmark.style.opacity = '1';
+  lmark.style.transform = `translate(-50%, -50%) matrix(${(m[0] * s).toFixed(4)}, ${(m[1] * s).toFixed(4)}, ${(m[2] * s).toFixed(4)}, ${(m[3] * s).toFixed(4)}, ${(m[4] * o).toFixed(2)}, ${(m[5] * o).toFixed(2)})`;
+  if (lTop) {
+    const u = 64 / 380; // design px -> the mark's own units
+    lTop.style.transform = top ? `matrix(${top.slice(0, 4).map((x) => x.toFixed(4)).join(', ')}, ${(top[4] * u).toFixed(3)}, ${(top[5] * u).toFixed(3)})` : `translate(${(topShift * u).toFixed(3)}px, 0)`;
+  }
 }
 
 const ART = { photos: {} };
@@ -121,7 +140,7 @@ async function boot() {
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   mark('ready');
   // out no sooner than the original's typical load: the mark rests, then flies out; then the pink lifts
-  L.outAt = Math.max(3.38, performance.now() / 1000 + 0.05);
+  L.outAt = Math.max(3.4, performance.now() / 1000 + 0.05);
   await wait((L.outAt - performance.now() / 1000) * 1000);
   body.classList.add('is-ready');
   await wait(L.out * 1000);

@@ -117,12 +117,13 @@ JP = {b: Gm[RPIVOT[b]][:3, 3] for b in REDUCED}
 # ---------------- export ----------------
 def export(parts, path_bin, path_json, pick=None):
     """parts: list of dicts {name, V (posed), F (tris), W (n x 19), C (n x 4 uint8)}"""
-    allV, allN, allW, allC, allI, info = [], [], [], [], [], []
+    allV, allN, allW, allC, allI, allUV, info = [], [], [], [], [], [], []
     off = 0; ioff = 0
     for p in parts:
         Vp, T = p['V'], p['F']
-        N = fl.vertex_normals(Vp, T)
+        N = p['N'] if 'N' in p else fl.vertex_normals(Vp, T)
         allV.append(Vp); allN.append(N); allW.append(p['W']); allC.append(np.round(p['C'])); allI.append(T + off)
+        allUV.append(p['UV'] if 'UV' in p else np.zeros((len(Vp), 2)))
         info.append({'name': p['name'], 'start': ioff, 'count': int(T.size)})
         off += len(Vp); ioff += T.size
     Vv = np.concatenate(allV); Nn = np.concatenate(allN); Ww = np.concatenate(allW); Cc = np.concatenate(allC); Ii = np.concatenate(allI).ravel()
@@ -141,6 +142,7 @@ def export(parts, path_bin, path_json, pick=None):
     put('position', q.ravel()); put('normal', nq.ravel())
     put('skinIndex', order.astype(np.uint8).ravel()); put('skinWeight', wq.astype(np.uint8).ravel())
     put('color', Cc.astype(np.uint8).ravel())
+    put('uv', np.round(np.clip(np.concatenate(allUV), 0, 1) * 65535).astype(np.uint16).ravel())
     put('index', Ii.astype(np.uint32 if len(Vv) > 65535 else np.uint16))
     if pick is not None:
         put('pickPosition', pick[0].astype(np.float32).ravel()); put('pickIndex', pick[1].astype(np.uint16 if len(pick[0]) < 65536 else np.uint32).ravel())
@@ -161,6 +163,7 @@ def export(parts, path_bin, path_json, pick=None):
 # ---------------- helpers on the posed body ----------------
 RNG = np.random.default_rng(555)
 BF = body_f                                   # body quads (indices into V)
+BFT = FT[G == 'body']                         # their UV corners
 BT = fl.quads_to_tris(BF)
 BN = fl.vertex_normals(VP, BT)                # posed normals
 dom = RW.argmax(1)
@@ -406,7 +409,18 @@ def build_jacket():
         d = amp1 * g1 + np.where(arm, 0.03 + 0.03 * elbow + 0.03 * cuff, 0.008) * g2
         # a hint of puffer baffles on the body, and the zip
         y = S[:, 1]
-        chan = (ridge(2 * np.pi * (y / 1.3 + 0.1 * NOISE_A(S * 0.6))) - 0.6) * 0.02 * (~arm)
+        # large soft puffer baffles: wide horizontal channels on the body, rings down the sleeves
+        chan = (ridge(2 * np.pi * (y / 1.75 + 0.08 * NOISE_A(S * 0.6))) - 0.6) * 0.07 * (~arm)
+        chan += (ridge(2 * np.pi * (u * 2.3 + 0.06 * NOISE_A(S * 0.7))) - 0.6) * 0.05 * arm
+        # deep folds where the raised arms meet the body, fanning out from each armpit
+        for sd in 'LR':
+            A = 0.55 * J[f'upperarm01.{sd}'] + 0.45 * J['spine01'] - np.array([0, 0.9, 0])
+            q = S - A; r = np.linalg.norm(q, axis=1)
+            e1 = np.array([0, -1.0, 0]) - Nf * (-Nf[:, 1:2]); e1 /= np.maximum(np.linalg.norm(e1, axis=1, keepdims=True), 1e-9)
+            e2 = np.cross(Nf, e1)
+            phi = np.arctan2((q * e2).sum(1), (q * e1).sum(1))
+            wgt = np.exp(-(r / 1.5) ** 2) * smoothstep(0.15, 0.6, r)
+            chan += 0.11 * wgt * (ridge(phi * 5.0 + 0.7 * NOISE_A(S)) - 0.6)
         zip_ = (-0.06 * np.exp(-(S[:, 0] / 0.03) ** 2) + 0.025 * np.exp(-((np.abs(S[:, 0]) - 0.09) / 0.04) ** 2)) * (S[:, 2] > 0.5) * (~arm)
         hem = 0.04 * ridge(2 * np.pi * (y - hipY) / 0.2) * (1 - smoothstep(hipY + 0.75, hipY + 1.05, src[:, 1]))
         d += chan + zip_ + hem + 0.01 * NOISE_C(S)
@@ -562,8 +576,9 @@ def build_cap():
     band = P0 + Nn * 0.09
     # a beret: an oblate cushion above, tipped back and to his right
     hc = sk.head['head']; top = V[bodyset & (headw > 0.5)][:, 1].max()
-    C = np.array([-0.08, top - 0.42, hc[2] - 0.12])
-    rad = np.array([1.34, 0.66, 1.42])
+    hb = V[bodyset & (headw > 0.5)]; hsz = (hb[:, 0].max() - hb[:, 0].min()) / 1.82     # (the beret grows with the head)
+    C = np.array([-0.08, top - 0.42 * hsz, hc[2] - 0.12 * hsz])
+    rad = np.array([1.34, 0.66, 1.42]) * hsz
     dvec = P0 - C; dn = dvec / np.linalg.norm(dvec, axis=1, keepdims=True)
     k = 1 / np.sqrt(((dn / rad) ** 2).sum(1))
     beret = C + dn * k[:, None]
@@ -681,21 +696,148 @@ def skin_colors(idx):
     beard = head & (y < cheek_line) & (z > 0.5 - 0.25 * (y < 8.6)) & ~lips
     beard |= (headw[idx] + neckw[idx] > 0.5) & (y < 8.55) & (y > 7.95) & (z > 0.65)      # under the jaw
     stache = head & (np.abs(x) < 0.28) & (y > mouth[1] + 0.05) & (y < nose_y - 0.08) & (z > 1.45)
-    side = head & (np.abs(x) > 0.7) & (y > 8.85) & (y < cap_cut(R) + 0.1) & (z > -0.6) & (z < 0.85)  # short hair
-    back = head & (z < 0.2) & (y < cap_cut(R) + 0.1) & (y > 8.3)
+    ear = (np.abs(x) > 0.78) & (z > -0.35) & (z < 0.75) & (y > EYE_Y - 0.75) & (y < EYE_Y + 0.25)
+    side = head & (np.abs(x) > 0.66) & (y > cap_cut(R) - 0.55) & (y < cap_cut(R) + 0.1) & (z > -0.6) & (z < 0.9) & ~ear  # short hair
+    back = head & (z < 0.1) & (y < cap_cut(R) + 0.1) & (y > cap_cut(R) - 0.9)
     edge = smoothstep(0.0, 0.16, cheek_line - y)
-    k = np.maximum.reduce([beard * np.maximum(edge, y < 8.6), stache * 1.0, side * 1.0, back * 1.0])
+    k = np.maximum.reduce([side * 1.0, back * 1.0])      # (beard, brows and lips come from the face photograph)
+    brow_only = False
     brow_k = np.zeros(len(idx))
     for sg in (1, -1):
         e = ((x - sg * 0.34) / 0.27) ** 2 + ((y - (EYE_Y + 0.2 + 0.04 * (1 - np.abs(x - sg * 0.34) / 0.27))) / 0.05) ** 2
         brow_k = np.maximum(brow_k, (e < 1) * (z > 1.2) * 0.95)
     hair_col = np.array([0.018, 0.014, 0.012])
     c = c * (1 - k[:, None]) + hair_col * k[:, None]
-    c = c * (1 - brow_k[:, None]) + hair_col * brow_k[:, None]
-    c[lips] *= [0.82, 0.62, 0.6]
-    blush = np.exp(-((np.abs(x) - 0.45) ** 2 + (y - 9.05) ** 2) / 0.05) * head
-    c *= 1 - blush[:, None] * np.array([0, 0.08, 0.1])
+    # (brows, lips and cheeks are in the photograph)
     return c
+
+
+# ---------------- face: a photograph of an original man (made locally with SDXL) projected onto the head ----------------
+def face_landmarks():
+    hv = np.where(bodyset & (headw > 0.5))[0]
+    P = V[hv]
+    c = P[np.abs(P[:, 0]) < 0.06]
+    nose = c[c[:, 2].argmax()]
+    mouth = 0.5 * (sk.head['oris03.L'] + sk.head['oris03.R'])
+    m = P[(np.abs(P[:, 0]) < 0.05) & (np.abs(P[:, 1] - mouth[1]) < 0.06)]
+    if len(m): mouth = np.array([0, mouth[1], m[:, 2].max()])
+    ear = P[P[:, 0] < -(np.abs(P[:, 0]).max() - 0.12)].mean(0)
+    return {'eyeL': sk.head['eye.L'], 'eyeR': sk.head['eye.R'], 'nose': nose, 'mouth': mouth, 'earR': ear}
+
+
+def _load(path):
+    from PIL import Image
+    return np.asarray(Image.open(os.path.join(HERE, path)).convert('RGB')).astype(np.float32) / 255
+
+
+def _sample(img, pu, pv):
+    H, Wd = img.shape[:2]
+    x0 = np.clip(pu, 0, Wd - 1.001); y0 = np.clip(pv, 0, H - 1.001); ix, iy = x0.astype(int), y0.astype(int); fx, fy = (x0 - ix)[:, None], (y0 - iy)[:, None]
+    col = img[iy, ix] * (1 - fx) * (1 - fy) + img[iy, ix + 1] * fx * (1 - fy) + img[iy + 1, ix] * (1 - fx) * fy + img[iy + 1, ix + 1] * fx * fy
+    inside = (pu > 4) & (pu < Wd - 5) & (pv > 4) & (pv < H - 5)
+    return col, inside
+
+
+def _patch_mean(img, boxes):
+    return np.mean([img[y0:y1, x0:x1].reshape(-1, 3).mean(0) for x0, y0, x1, y1 in boxes], 0)
+
+
+def face_views(LM):
+    """camera models for the face photographs: the front one (scale per axis from eyes and mouth) and a three-quarter
+    one (turned about the head's vertical axis; the turn, scale and offset fitted to eyes, nose, mouth and ear)"""
+    fit = json.load(open(os.path.join(HERE, 'face_fit.json')))
+    fr = fit['front']
+    ax = (fr['eyeL'][0] - fr['eyeR'][0]) / (LM['eyeL'][0] - LM['eyeR'][0]); cu = fr['eyeR'][0] - ax * LM['eyeR'][0]
+    eye_v = 0.5 * (fr['eyeL'][1] + fr['eyeR'][1]); eye_y = 0.5 * (LM['eyeL'][1] + LM['eyeR'][1])
+    ay = (fr['mouth'][1] - eye_v) / (eye_y - LM['mouth'][1]); cv = eye_v + ay * eye_y
+    views = [{'img': _load(fr['img']), 'proj': (lambda P, cu=cu, ax=ax, cv=cv, ay=ay: (cu + ax * P[:, 0], cv - ay * P[:, 1])), 'dir': np.array([0, 0, 1.0]), 'cheek': fr['cheek'], 'mirror': False}]
+    sd = fit['side']; zc = sk.head['head'][2]
+    keys = ['eyeR', 'eyeL', 'nose', 'mouth', 'earR']
+    best = None
+    for th in np.radians(np.arange(25, 66, 1.0)):
+        xs = np.array([LM[k][0] * np.cos(th) + (LM[k][2] - zc) * np.sin(th) for k in keys])
+        us = np.array([sd[k][0] for k in keys])
+        A = np.c_[np.ones(len(xs)), xs]; sol, res, *_ = np.linalg.lstsq(A, us, rcond=None)
+        err = np.abs(A @ sol - us).max()
+        if best is None or err < best[0]: best = (err, th, sol)
+    err, th, (su, sa) = best
+    sv_eye = 0.5 * (sd['eyeR'][1] + sd['eyeL'][1]); say = (sd['mouth'][1] - sv_eye) / (eye_y - LM['mouth'][1]); scv = sv_eye + say * eye_y
+    print('three-quarter view: turn %.0f deg, worst landmark %.0f px' % (np.degrees(th), err))
+    img = _load(sd['img'])
+    def proj_side(P, th=th, su=su, sa=sa, scv=scv, say=say, zc=zc, flip=1):
+        x = flip * P[:, 0]
+        return su + sa * (x * np.cos(th) + (P[:, 2] - zc) * np.sin(th)), scv - say * P[:, 1]
+    d = np.array([-np.sin(th), 0, np.cos(th)])
+    views.append({'img': img, 'proj': proj_side, 'dir': d, 'cheek': sd['cheek']})
+    # his other cheek from the same photograph, turned back
+    views.append({'img': img[:, ::-1].copy(), 'proj': (lambda P, f=proj_side, W=img.shape[1]: (lambda u, v: (W - 1 - u, v))(*f(P, flip=-1))), 'dir': d * [-1, 1, 1], 'cheek': [[img.shape[1] - x1, y0, img.shape[1] - x0, y1] for x0, y0, x1, y1 in sd['cheek']]})
+    return views
+
+
+def bake_skin_texture(Fq, FTq, size=2048):
+    """skin colour map in MakeHuman's UV layout: an even tone, and the face photographs projected over the face"""
+    from PIL import Image
+    LM = face_landmarks()
+    views = face_views(LM)
+    tone = _patch_mean(views[0]['img'], views[0]['cheek'])
+    for vw in views: vw['gain'] = tone / np.maximum(_patch_mean(vw['img'], vw['cheek']), 1e-3)
+    tex = np.ones((size, size, 3), np.float32) * tone
+    T = np.r_[Fq[:, [0, 1, 2]], Fq[:, [0, 2, 3]]]; TT = np.r_[FTq[:, [0, 1, 2]], FTq[:, [0, 2, 3]]]
+    hw = headw[T].mean(1) + neckw[T].mean(1) * 0.6
+    T, TT = T[hw > 0.45], TT[hw > 0.45]
+    Nr = fl.vertex_normals(V, BT)
+    us, vs, Ps, Ns = [], [], [], []
+    for t, tt in zip(T, TT):
+        uv = VT[tt] * (size - 1); uv[:, 1] = (size - 1) - uv[:, 1]
+        x0, y0 = np.floor(uv.min(0)).astype(int); x1, y1 = np.ceil(uv.max(0)).astype(int)
+        gx, gy = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1))
+        q = np.c_[gx.ravel(), gy.ravel()].astype(float)
+        a, b, c = uv; v0, v1 = b - a, c - a; den = v0[0] * v1[1] - v1[0] * v0[1]
+        if abs(den) < 1e-9: continue
+        w1 = ((q[:, 0] - a[0]) * v1[1] - v1[0] * (q[:, 1] - a[1])) / den; w2 = (v0[0] * (q[:, 1] - a[1]) - (q[:, 0] - a[0]) * v0[1]) / den; w0 = 1 - w1 - w2
+        k = (w0 >= -0.02) & (w1 >= -0.02) & (w2 >= -0.02)
+        if not k.any(): continue
+        W3 = np.c_[w0[k], w1[k], w2[k]]
+        us.append(q[k, 0].astype(int)); vs.append(q[k, 1].astype(int)); Ps.append(W3 @ V[t]); Ns.append(W3 @ Nr[t])
+    us, vs, Ps, Ns = map(np.concatenate, (us, vs, Ps, Ns))
+    Ns /= np.maximum(np.linalg.norm(Ns, axis=1, keepdims=True), 1e-9)
+    # where the photographs hold his face: inside the face, not the ears, not under the beret, not down the neck
+    eye_y = 0.5 * (LM['eyeL'][1] + LM['eyeR'][1])
+    ear = smoothstep(0.72, 0.86, np.abs(Ps[:, 0])) * (1 - smoothstep(0.75, 1.05, Ps[:, 2]))
+    region = (1 - smoothstep(cap_cut(Ps) - 0.35, cap_cut(Ps) - 0.05, Ps[:, 1])) * (1 - ear)
+    region *= smoothstep(LM['mouth'][1] - 1.35, LM['mouth'][1] - 1.0, Ps[:, 1])          # down to under the chin
+    region *= smoothstep(-0.2, 0.25, Ps[:, 2])                                          # the front of the head only
+    acc = np.zeros((len(Ps), 3)); wsum_ = np.zeros(len(Ps))
+    for i, vw in enumerate(views):
+        pu, pv = vw['proj'](Ps)
+        col, inside = _sample(vw['img'], pu, pv)
+        f = (Ns @ vw['dir'])
+        w = smoothstep(0.15, 0.6, f) ** 2 * inside * (1.0 if i == 0 else 0.8)
+        acc += w[:, None] * np.clip(col * vw['gain'], 0, 1); wsum_ += w
+    have = wsum_ > 1e-4
+    photo = np.where(have[:, None], acc / np.maximum(wsum_, 1e-6)[:, None], tone)
+    a = region * smoothstep(0.0, 0.25, wsum_)
+    tex[vs, us] = tex[vs, us] * (1 - a[:, None]) + photo * a[:, None]
+    # grow the painted islands a few texels past their edges (no seams where the map is read at the borders)
+    done = np.zeros((size, size), bool); done[vs, us] = True
+    for _ in range(8):
+        acc2 = np.zeros_like(tex); cnt = np.zeros((size, size))
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            sh = np.roll(done, (dy, dx), (0, 1)); acc2 += np.roll(tex * done[..., None], (dy, dx), (0, 1)); cnt += sh
+        grow = ~done & (cnt > 0)
+        tex[grow] = acc2[grow] / cnt[grow][:, None]; done |= grow
+    Image.fromarray((np.clip(tex, 0, 1) * 255).astype(np.uint8)).save(os.path.join(OUT, 'skin.jpg'), quality=90)
+    if '--debug-face' in sys.argv:
+        from PIL import ImageDraw
+        hv = np.where(bodyset & (headw > 0.5))[0][::2]
+        for i, vw in enumerate(views[:2]):
+            dbg = Image.fromarray((vw['img'] * 255).astype(np.uint8)); d = ImageDraw.Draw(dbg)
+            uu, vv = vw['proj'](V[hv]); vis = (Nr[hv] @ vw['dir']) > 0.2
+            for x, y in zip(uu[vis], vv[vis]): d.point((x, y), fill=(0, 255, 0))
+            for k_, p_ in LM.items():
+                x, y = [z[0] for z in vw['proj'](p_[None])]; d.ellipse((x - 6, y - 6, x + 6, y + 6), outline=(255, 0, 0), width=2)
+            dbg.save(os.path.join(SITE, '_work', 'face', f'fit_{i}.jpg'), quality=85)
+    return tone
 
 
 # ---------------- ambient occlusion: depth splats from many directions ----------------
@@ -757,8 +899,11 @@ if __name__ == '__main__':
     remap = -np.ones(len(V), int); remap[used] = np.arange(len(used))
     eu = np.unique(eye_f); er = -np.ones(len(V), int); er[eu] = np.arange(len(eu))
     Wh = lambda n: np.tile(np.eye(len(REDUCED))[D('head')], (n, 1))
+    km = ~deep[BF].all(1)
+    bft = BFT[km]
+    tone = bake_skin_texture(bf, bft)
     parts = [
-        {'name': 'skin', 'V': VP[used], 'Q': remap[bf], 'W': RW[used], 'C': skin_colors(used)},
+        {'name': 'skin', 'V': VP[used], 'Q': remap[bf], 'QT': bft, 'W': RW[used], 'C': skin_colors(used)},
         {'name': 'eyes', 'V': VP[eu], 'Q': er[eye_f], 'W': Wh(len(eu)), 'C': np.ones((len(eu), 3))},
         {'name': 'jacket', 'V': jV, 'Q': jF, 'W': jW},
         {'name': 'pants', 'V': pV, 'Q': pF, 'W': pW},
@@ -787,12 +932,19 @@ if __name__ == '__main__':
         shade = np.clip(lo_ + (1 - lo_) * a, 0, 1) ** 1.1 * np.clip(1 - 6.0 * np.maximum(cav, 0), 0.45, 1) * np.clip(1 + 2.0 * np.maximum(-cav, 0), 1, 1.12)
         if os.environ.get('NOAO'): shade = np.ones(n_)
         p['C'] = np.clip(base * np.clip(shade, 0, 1)[:, None], 0, 1) * 255
+        if 'QT' in p:
+            # the skin is cut along its UV seams (normals taken before the cut: no seams in the light)
+            Nn_ = fl.vertex_normals(p['V'], fl.quads_to_tris(p['Q']))
+            pairs = np.c_[p['Q'].ravel(), p['QT'].ravel()]
+            uq, inv = np.unique(pairs, axis=0, return_inverse=True)
+            p['Q'] = inv.ravel().reshape(-1, 4); src_ = uq[:, 0]
+            p['V'], p['W'], p['C'], p['N'], p['UV'] = p['V'][src_], p['W'][src_], p['C'][src_], Nn_[src_], VT[uq[:, 1]]
         p['F'] = fl.quads_to_tris(p['Q'])
     # a light copy for rays and outlines
     allT, off = [], 0
     for p in parts:
         allT.append(p['F'] + off); off += len(p['V'])
-    pk = pick_mesh(allP, np.concatenate(allT), 0.22 if LEVELS > 1 else 0.3)
+    pk = pick_mesh(np.concatenate([p["V"] for p in parts]), np.concatenate(allT), 0.22 if LEVELS > 1 else 0.3)
     name = 'figure-phone' if LEVELS == 1 else 'figure'
     export(parts, os.path.join(OUT, name + '.bin'), os.path.join(OUT, name + '.json'), pick=pk)
     print('pick', len(pk[0]), 'verts', len(pk[1]), 'tris')

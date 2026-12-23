@@ -91,16 +91,27 @@ function patch(mat, kind) {
         float shade = vColor.g;
         #if KIND == 1
         {
+          // a faint unevenness in the skin; the short hair painted at his temples and nape gets its strands
           float hairK = 1.0 - smoothstep(0.08, 0.5, vColor.r);
-          float hn = fnoise3(vRest * vec3(70.0, 140.0, 70.0)) * 0.6 + fnoise3(vRest * 190.0) * 0.4;
-          diffuseColor.rgb *= mix(1.0, 0.55 + 1.1 * hn, hairK);
-          // and a faint unevenness in the skin itself
-          diffuseColor.rgb *= 0.94 + 0.12 * fnoise3(vRest * 38.0) * (1.0 - hairK);
+          float hn = fnoise3(vRest * vec3(70.0, 150.0, 70.0)) * 0.6 + fnoise3(vRest * 210.0) * 0.4;
+          diffuseColor.rgb *= mix(0.95 + 0.1 * fnoise3(vRest * 38.0), 0.5 + 1.1 * hn, hairK);
         }
         #endif
         if (L > 0.5) diffuseColor.rgb = vec3(mix(1.0, shade, 0.6));
         diffuseColor.rgb = mix(diffuseColor.rgb, uEdge, burn);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        #if KIND == 1
+        if (L < 0.5) {
+          // pores and stubble: a fine bump, stronger where the map is dark (beard, brows)
+          float dark = 1.0 - smoothstep(0.08, 0.35, dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)));
+          float h = fnoise3(vRest * 95.0) * 0.6 + fnoise3(vRest * vec3(160.0, 320.0, 160.0)) * 0.4 * (0.3 + dark);
+          vec3 dpdx = dFdx(-vViewPosition), dpdy = dFdy(-vViewPosition);
+          vec3 r1 = cross(dpdy, normal), r2 = cross(normal, dpdx);
+          float det = dot(dpdx, r1);
+          vec3 grad = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
+          normal = normalize(abs(det) * normal - grad * (0.00025 + 0.0006 * dark));
+        }
+        #endif
         #if KIND == 0
         if (L < 0.5) {
           // fine crumples in the fabric (as a bump on the rest shape)
@@ -117,8 +128,14 @@ function patch(mat, kind) {
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         if (L > 0.5) metalnessFactor = 1.0;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        #if KIND == 1
+        roughnessFactor *= 0.8 + 0.4 * fnoise3(vRest * 22.0);    // oilier on the nose and forehead, drier elsewhere
+        #endif
         if (L > 0.5) roughnessFactor = uGlassB.y;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        #if KIND == 1
+        if (L < 0.5) totalEmissiveRadiance += diffuseColor.rgb * vec3(0.16, 0.06, 0.045);   // light scattered under the skin
+        #endif
         totalEmissiveRadiance += uEdge * burn;`)
       .replace('#include <opaque_fragment>', `
         {
@@ -189,6 +206,7 @@ function buildGeometry({ meta, buf }) {
   g.setAttribute('skinIndex', new THREE.Uint8BufferAttribute(view(Uint8Array, 'skinIndex'), 4));
   g.setAttribute('skinWeight', new THREE.Uint8BufferAttribute(view(Uint8Array, 'skinWeight'), 4, true));
   g.setAttribute('color', new THREE.Uint8BufferAttribute(view(Uint8Array, 'color'), 3, true));
+  if (L.uv) g.setAttribute('uv', new THREE.Uint16BufferAttribute(view(Uint16Array, 'uv'), 2, true));
   g.setIndex(new THREE.BufferAttribute(view(meta.index32 ? Uint32Array : Uint16Array, 'index'), 1));
   meta.parts.forEach((pt, i) => g.addGroup(pt.start, pt.count, i));
   g.computeBoundingSphere();
@@ -203,10 +221,13 @@ function buildGeometry({ meta, buf }) {
 }
 let shared = null;
 
+// his skin's colour map (MakeHuman's UV layout): an even tone and, over the face, a photograph of an original man
+const skinMap = new THREE.TextureLoader().load(new URL('skin.jpg', BASE).href);
+skinMap.colorSpace = THREE.SRGBColorSpace; skinMap.anisotropy = 8;
 function materials() {
   const M = (o, kind) => patch(new THREE.MeshPhysicalMaterial({ vertexColors: true, ...o }), kind);
   return {
-    skin: M({ color: 0xe6b9a0, roughness: 0.5, sheen: 0.4, sheenColor: new THREE.Color(0xffb8a0), sheenRoughness: 0.55, envMapIntensity: 0.5 }, 1),
+    skin: M({ map: skinMap, color: 0xffffff, roughness: 0.5, sheen: 0.4, sheenColor: new THREE.Color(0xffb8a0), sheenRoughness: 0.55, envMapIntensity: 0.5 }, 1),
     eyes: M({ color: 0x0c0a09, roughness: 0.08, clearcoat: 1, envMapIntensity: 1 }, 3),
     jacket: M({ color: 0x121214, roughness: 0.72, sheen: 0.7, sheenColor: new THREE.Color(0x26262c), sheenRoughness: 0.45, clearcoat: 0.06, clearcoatRoughness: 0.5, envMapIntensity: 0.5, side: THREE.DoubleSide }, 0),
     pants: M({ color: 0x131315, roughness: 0.9, sheen: 0.7, sheenColor: new THREE.Color(0x24242a), sheenRoughness: 0.6, envMapIntensity: 0.45, side: THREE.DoubleSide }, 0),
