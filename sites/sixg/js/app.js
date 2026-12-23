@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { PROJECTS, VISUALS, CATEGORIES, CLIENTS, visualsFor, drawVisual, tintsOf } from './cards.js';
 import { MainStage, FrontStage } from './world.js';
 import { U, LOOK } from './figure.js';
+import { Trail } from './trail.js';
 import { $, $$, clamp, lerp, ease, tween, stepTweens, wait, startClocks, markLink, buildCursors, showTag, placeCursors, cursor, sound, setSound, drawChip, startBrands, ICONS } from './ui.js';
 
 const html = document.documentElement, body = document.body;
@@ -11,10 +12,11 @@ const phone = () => innerWidth <= 640 || (innerWidth <= 1100 && innerHeight > in
 
 const S = {
   route: null, work: null, filter: 'Featured work',
-  scroll: 0, target: 0, vel: 0,
+  scroll: 0, turn: 0, speed: 0.5, boost: 0, vel: 0, lean: 0,
   burst: 1, fade: 1, hide: 0,
   front: false, frontOn: 0, groundPink: 0,
   fig: { spinY: 0, spinV: 0, tipX: 0, tipZ: 0, tipV: 0, flail: 1, bob: 0 },
+  ptr: new THREE.Vector2(), ptrSmooth: new THREE.Vector2(), ptrIn: false,
   zeroG: false, ready: false, revealed: false,
   sweep: { v: 1 },
   about: { y: 0, target: 0 }, clients: { off: 0, target: 0 }, lb: { y: 0, target: 0 },
@@ -23,8 +25,9 @@ const S = {
 };
 
 // ---------- boot ----------
-const main = new MainStage($('#gl'));
-const front = new FrontStage($('#gl-front'), $('.logo svg'));
+const trail = new Trail();
+const main = new MainStage($('#gl'), trail);
+const front = new FrontStage($('#gl-front'), $('.logo svg'), trail);
 const behind = document.createElement('canvas'); // what lies behind him for the glass (About, Contact)
 const behindTex = new THREE.CanvasTexture(behind); behindTex.colorSpace = THREE.SRGBColorSpace; behindTex.minFilter = THREE.LinearFilter; behindTex.generateMipmaps = false;
 U.uBehind.value = behindTex;
@@ -40,36 +43,56 @@ function resize() {
   if (S.route) markLink(S.route);
 }
 
-// loader: the mark flies in from the camera, waits, then flies through it
+// loader: on the pink, the mark flies in from the camera to a resting size at the centre (380 px wide on a
+// 1600 x 900 frame), turns there in perspective, then flies out through the camera. Times are from the page's
+// start (navigation), like the original's.
 const loader = $('.loader');
 const lmark = $('.logo svg').cloneNode(true);
 lmark.removeAttribute('width'); lmark.removeAttribute('height');
-Object.assign(lmark.style, { position: 'absolute', left: '50%', top: '50%', width: 'min(21vw, 36vh)', height: 'auto', color: '#000', transformOrigin: '50% 50%', willChange: 'transform' });
+Object.assign(lmark.style, { position: 'absolute', left: '50%', top: '50%', height: 'auto', color: '#000', transformOrigin: '50% 50%', willChange: 'transform', opacity: '0' });
 loader.querySelector('canvas').style.display = 'none';
 loader.appendChild(lmark);
-loader.style.perspective = '900px';
-const L = { t: -1.05, phase: 'in', out: 0 };
-function drawLoader(dt) {
-  L.t += dt;
-  let s, rx, ry, rz, tx, ty;
-  const k = ease.out(clamp(L.t / 0.35, 0, 1));
-  s = lerp(13, 1, k); rx = lerp(-48, 14, k); ry = lerp(-35, -8, k); rz = lerp(-22, -4, k); tx = lerp(-40, 0, k); ty = lerp(-55, 0, k);
-  ry += Math.sin(L.t * 1.6) * 4 * k; rx += Math.sin(L.t * 1.1) * 3 * k;
-  if (L.phase === 'out') {
-    L.out += dt; const o = ease.in(clamp(L.out / 0.32, 0, 1));
-    s *= lerp(1, 26, o); rx += o * 40; ry -= o * 20;
+loader.style.perspective = '1100px';
+const lTop = lmark.querySelector('.logo-top'), lBottom = lmark.querySelector('.logo-bottom');
+for (const g of [lTop, lBottom]) if (g) { g.style.transformBox = 'fill-box'; g.style.transformOrigin = '50% 50%'; }
+const L = { in: 1.8, rest: 2.5, outAt: Infinity, out: 0.32, gone: false };
+function drawLoader(t) {
+  if (L.gone) return;
+  const restW = 380 * Math.max(innerWidth / 1600, innerHeight / 900);
+  lmark.style.width = restW.toFixed(1) + 'px';
+  if (t < L.in) { lmark.style.opacity = '0'; return; }
+  lmark.style.opacity = '1';
+  const k = t - L.in;
+  // fly in: from far past the camera, settling fast
+  const near = Math.exp(-k / 0.1);
+  let s = 1 + 0.35 * Math.exp(-k / 0.3) + 8 * Math.exp(-k / 0.04), rx = 30 - 60 * near, ry = -9 + 40 * near, rz = -7 + 30 * near;
+  // at rest it keeps turning a little in perspective
+  rx += Math.sin(k * 1.3) * 6 * (1 - near); ry += Math.sin(k * 0.9 + 0.6) * 9 * (1 - near); rz += Math.sin(k * 0.7) * 2;
+  let split = 6 * near + 1.2 * Math.sin(k * 1.1);
+  if (t > L.outAt) {
+    const o = clamp((t - L.outAt) / L.out, 0, 1), e = o * o * o * o;
+    s *= 1 + 0.17 * Math.min(1, o * 3) + 40 * e; rx += 30 * e; ry -= 14 * e; split += 10 * e;
+    if (o >= 1) { lmark.style.opacity = '0'; return; }
   }
-  lmark.style.opacity = L.t < 0 ? 0 : 1;
-  lmark.style.transform = `translate(-50%, -50%) translate(${tx}vw, ${ty}vh) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${s})`;
+  lmark.style.transform = `translate(-50%, -50%) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${s.toFixed(4)})`;
+  if (lTop) lTop.style.transform = `translate(${(-split * 0.4).toFixed(2)}px, ${(-split * 0.25).toFixed(2)}px) rotate(${(-split * 0.3).toFixed(2)}deg)`;
+  if (lBottom) lBottom.style.transform = `translate(${(split * 0.4).toFixed(2)}px, ${(split * 0.25).toFixed(2)}px) rotate(${(split * 0.3).toFixed(2)}deg)`;
 }
 
+const ART = { photos: {} };
+function drawArt(v) { if (!v.canvas) { v.canvas = drawVisual(v, ART.photos); v.tints = tintsOf(v.canvas); } return v; }
 async function prepareArt() {
   await document.fonts.load('600 20px Studio'); await document.fonts.load('400 20px StudioCond');
   const photos = {};
   await Promise.all(['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'].map((n) => new Promise((res) => {
     const im = new Image(); im.onload = () => { photos[n] = im; res(); }; im.onerror = res; im.src = `assets/art/${n}.jpg`;
   })));
-  for (const v of VISUALS) { v.canvas = drawVisual(v, photos); v.tints = tintsOf(v.canvas); }
+  ART.photos = photos;
+  // the opening set now; the rest a little later, between frames
+  for (const v of visualsFor(S.filter)) drawArt(v);
+  const rest = VISUALS.filter((v) => !v.canvas);
+  const more = () => { const v = rest.shift(); if (!v) return; drawArt(v); (window.requestIdleCallback || setTimeout)(more); };
+  setTimeout(more, 6000);
 }
 
 async function boot() {
@@ -77,42 +100,55 @@ async function boot() {
   addEventListener('resize', resize);
   buildCursors(); startClocks(); buildFilters(); buildClients(); buildAbout(); startBrands();
   requestAnimationFrame(frame);
-  const t0 = performance.now();
+  const mark = (k) => ((window.__boot ||= {})[k] = Math.round(performance.now()));
+  // his shaders compile in the background while the cards are drawn
+  const figPrep = Promise.all([main.figure.ready, front.figure.ready]).then(() => { mark('fig'); return Promise.all([main.renderer.compileAsync(main.figScene, main.camera), front.renderer.compileAsync(front.figScene, front.camera)]); }).then(() => mark('compiled'));
   await prepareArt();
+  mark('art');
   layoutAboutMark();
   main.setCards(visualsFor(S.filter));
-  main.layoutCards(0, 1, 0, 0, false);
+  main.layoutCards(0, 0, 1, 0, 0, 0, false, 1);
   main.renderer.compile(main.scene, main.camera); front.renderer.compile(front.scene, front.camera);
   const route = parseHash();
-  const left = 3050 - (performance.now() - t0);
-  if (left > 0) await wait(left);
-  // out: the mark through the camera, then the pink lifts
-  L.phase = 'out';
+  await figPrep;
+  S.figReady = true;
+  // draw everything once under the pink (shaders, buffers, textures), so the reveal does not stall
+  U.uLookTo.value = LOOK.CLOTH; U.uSweep.value = 1;
+  main.layoutCards(0, 0, 0, 0, 0, 0, false, 0);
+  main.render(true); front.render(true, 0);
+  U.uLookTo.value = LOOK.GLASS; front.render(true, 0);
+  U.uLookTo.value = LOOK.NONE;
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  mark('ready');
+  // out no sooner than the original's typical load: the mark rests, then flies out; then the pink lifts
+  L.outAt = Math.max(3.38, performance.now() / 1000 + 0.05);
+  await wait((L.outAt - performance.now() / 1000) * 1000);
   body.classList.add('is-ready');
-  await wait(260);
-  loader.style.transition = 'opacity .7s ease'; loader.style.opacity = '0'; loader.classList.add('is-out');
+  await wait(L.out * 1000);
+  loader.style.transition = 'opacity .5s ease-out'; loader.style.opacity = '0'; loader.classList.add('is-out');
   S.ready = true;
   go(route.page, { first: true, work: route.work });
-  await wait(700);
-  loader.style.display = 'none';
+  await wait(520);
+  loader.style.display = 'none'; L.gone = true;
   body.classList.remove('is-loading'); body.classList.add('is-revealed');
   S.revealed = true;
   const todo = VISUALS.slice();
-  const idle = () => { const v = todo.shift(); if (!v) return; v.canvas.toBlob((b) => { shotURL.set(v, URL.createObjectURL(b)); (window.requestIdleCallback || setTimeout)(idle); }, 'image/jpeg', 0.9); };
+  const idle = () => { const v = todo.shift(); if (!v) return; drawArt(v).canvas.toBlob((b) => { shotURL.set(v, URL.createObjectURL(b)); (window.requestIdleCallback || setTimeout)(idle); }, 'image/jpeg', 0.9); };
   idle();
 }
 
 // ---------- the look sweep ----------
 let sweepId = 0;
-function sweepTo(look, dur = 0.85, delay = 0) {
+function sweepTo(look, delay = 0) {
   const id = ++sweepId;
-  const from = U.uSweep.value < 1 ? U.uLookTo.value : U.uLookTo.value;
-  if (from === look && U.uSweep.value >= 1) return;
   setTimeout(() => {
     if (id !== sweepId) return;
-    U.uLookFrom.value = U.uSweep.value >= 1 ? U.uLookTo.value : U.uLookFrom.value;
+    const cur = U.uLookTo.value;
+    if (look === cur) return;
+    // still being built from nothing: just change what he is being built in
+    if (U.uLookFrom.value === LOOK.NONE && look !== LOOK.NONE && S.sweep.v < 1) { U.uLookTo.value = look; return; }
+    if (S.sweep.v >= 0.5) U.uLookFrom.value = cur;
     U.uLookTo.value = look; S.sweep.v = 0; U.uSweep.value = 0;
-    tween(S.sweep, 'v', 1, dur, ease.lin);
   }, delay * 1000);
 }
 
@@ -149,14 +185,14 @@ function go(page, { first = false, work = null } = {}) {
   // the gallery: melts away on a page, flies back in on Works
   if (page === 'home') {
     S.front = false;
-    if (first) { S.burst = 1; S.fade = 1; S.hide = 0; sweepFirst(); flyIn(0.75); }
+    if (first) { S.burst = 1; S.fade = 1; S.hide = 0; sweepFirst(); flyIn(0.55); }
     else { S.hide = 0; S.fade = 1; S.burst = 1; flyIn(0.9); }
-    sweepTo(LOOK.CLOTH, 0.8, first ? 0.3 : 0.2);
+    sweepTo(LOOK.CLOTH, 0);
   } else {
     if (prev === 'home' || prev === null) tween(S, 'hide', 1, 0.3, ease.out);
     S.front = true;
     if (first) { S.hide = 1; sweepFirst(); }
-    sweepTo(page === 'about' ? LOOK.GLASS : LOOK.CLOTH, 0.9, 0);
+    sweepTo(page === 'about' ? LOOK.GLASS : LOOK.CLOTH, 0);
   }
   tween(front, 'marksOn', page === 'contact' ? 1 : 0, page === 'contact' ? 1.4 : 0.4, page === 'contact' ? ease.out : ease.in, page === 'contact' ? 0.5 : 0);
   if (page === 'about') { S.about.y = S.about.target = 0; }
@@ -168,8 +204,8 @@ function sweepFirst() {
   U.uLookFrom.value = LOOK.NONE; U.uLookTo.value = LOOK.NONE; U.uSweep.value = 1; S.sweep.v = 1;
 }
 function flyIn(delay) {
-  tween(S, 'fade', 0, 0.45, ease.out, delay);
-  tween(S, 'burst', 0, 1.5, ease.out, delay);
+  tween(S, 'fade', 0, 0.4, ease.out, delay);
+  tween(S, 'burst', 0, 1.0, ease.out, delay);
 }
 
 // ---------- nav ----------
@@ -211,7 +247,7 @@ async function setFilter(f) {
   $('.filters-toggle span').textContent = f;
   placeArrow();
   await tween(S, 'hide', 1, 0.35, ease.in);
-  main.setCards(visualsFor(f));
+  main.setCards(visualsFor(f).map(drawArt));
   S.hide = 0; S.fade = 1; S.burst = 1; flyIn(0);
 }
 
@@ -388,7 +424,7 @@ function fillWork(pi) {
   $('.lb-year dd span').textContent = p.year;
   const reel = $('.lb-reel'); reel.innerHTML = '';
   VISUALS.filter((v) => v.project === pi).forEach((v) => {
-    if (!shotURL.has(v)) shotURL.set(v, v.canvas.toDataURL('image/jpeg', 0.9));
+    if (!shotURL.has(v)) shotURL.set(v, drawArt(v).canvas.toDataURL('image/jpeg', 0.9));
     const im = new Image(); im.className = 'lb-shot is-loaded is-soft'; setTimeout(() => im.classList.remove('is-soft'), 260); im.src = shotURL.get(v); im.alt = ''; im.dataset.aspect = v.aspect; im.draggable = false;
     reel.appendChild(im);
   });
@@ -437,17 +473,20 @@ $('.lb-box').classList.add('has-steps');
 
 // ---------- pointer, wheel, touch ----------
 let hit = {};
+const follow = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
 addEventListener('pointermove', (e) => {
   const p = S.pointer; p.x = e.clientX; p.y = e.clientY;
+  S.ptr.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); S.ptrIn = e.pointerType === 'mouse';
   if (p.down) {
     const dx = e.clientX - p.down.x, dy = e.clientY - p.down.y; p.moved = Math.max(p.moved, Math.hypot(dx, dy));
     if (p.down.him) { S.fig.spinV = (e.clientX - p.lx) * 0.011 / Math.max(1 / 120, p.dt || 1 / 60) * 0.016 * 60; S.fig.spinY += (e.clientX - p.lx) * 0.011; S.fig.tipX = clamp(S.fig.tipX + (e.clientY - p.ly) * 0.004, -0.5, 0.5); }
-    else if (p.down.touch && S.route === 'home' && S.work === null) S.target -= (e.clientY - p.ly) * 0.006;
+    else if (p.down.touch && S.route === 'home' && S.work === null) { const d = -(e.clientY - p.ly) * 0.012; S.scroll += d; S.turn += d; }
     else if (p.down.touch && S.route === 'about') S.about.target = clamp(S.about.target - (e.clientY - p.ly) * 1.4, 0, S.aboutMax);
     else if (p.down.touch && S.route === 'clients') S.clients.target -= (e.clientY - p.ly) * 1.2;
   }
   p.lx = e.clientX; p.ly = e.clientY;
 }, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => { S.ptrIn = false; S.pointer.x = S.pointer.y = -1; });
 addEventListener('pointerdown', (e) => {
   if (!S.revealed || e.target.closest('button, a, .lightbox, .filters, .cl-views, .ct-link')) return;
   const p = S.pointer; p.x = p.lx = e.clientX; p.y = p.ly = e.clientY; p.moved = 0;
@@ -459,15 +498,16 @@ addEventListener('pointerdown', (e) => {
 });
 addEventListener('pointerup', () => {
   const p = S.pointer; if (!p.down) return;
-  if (p.down.card !== undefined) { main.cards[p.down.card].pressT = 0; if (p.moved < 8 && hit.card === p.down.card) openWork(main.cards[p.down.card].vis.project); }
+  if (p.down.card !== undefined) { const c = main.cards[p.down.card]; c.pressT = 0; if (p.moved < 8 && hit.card === p.down.card && c.vis) openWork(c.vis.project); }
   body.classList.remove('grabbing');
   p.down = null;
 });
 addEventListener('wheel', (e) => {
   if (!S.revealed) return;
-  const d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+  const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
   if (S.work !== null && lb.classList.contains('is-open')) { S.lb.target = clamp(S.lb.target + d, 0, S.lb.max || 0); return; }
-  if (S.route === 'home') S.target += d * 0.003;
+  // Works: a push on the screw (it carries on, then settles back to its own fall)
+  if (S.route === 'home') S.boost = clamp(S.boost + clamp(d, -120, 120) * 0.012 * 0.45, -6.3, 6.3);
   else if (S.route === 'about') { S.about.target = clamp(S.about.target + d, 0, S.aboutMax); }
   else if (S.route === 'clients') S.clients.target += d * 0.8;
 }, { passive: true });
@@ -482,19 +522,31 @@ function crackAt(point) {
 // ---------- the frame ----------
 let last = performance.now(), T = 0;
 const ray = new THREE.Raycaster();
+const FALL = 0.5, HOVER_PACE = 0.2, FLOAT_PACE = 0.65, TURN_SHARE = 0.085 / ((Math.PI / 4) * FALL);
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
   stepTweens(dt);
-  if (!S.ready) drawLoader(dt); else if (L.phase === 'out' && loader.style.display !== 'none') drawLoader(dt);
+  drawLoader(now / 1000);
   U.uTime.value = T;
-  U.uSweep.value = S.sweep.v;
+  // the look's sweep: from nothing 1.8 s, from another look 1.6 s, easing out
+  if (S.sweep.v < 1) S.sweep.v = Math.min(1, S.sweep.v + dt / (U.uLookFrom.value === LOOK.NONE ? 1.8 : 1.6));
+  U.uSweep.value = 1 - (1 - S.sweep.v) ** 2;
+  U.uCloth.value.x += 5.5 * dt;
 
-  // the gallery's screw: wheel target, a slow fall of its own, inertia
-  if (S.route === 'home' && S.work === null) S.target += dt * 0.045;
-  const prevS = S.scroll;
-  S.scroll += (S.target - S.scroll) * (1 - Math.exp(-dt * 3.2));
-  S.vel = (S.scroll - prevS) / Math.max(dt, 1e-3);
-  sound.speed = Math.abs(S.vel);
+  // the gallery's screw: its own fall (slower under the cursor), pushes from the wheel, all in cards
+  const home = S.route === 'home' && S.work === null;
+  const base = !S.ready || !home ? 0 : S.zeroG ? FALL / FLOAT_PACE : FALL;
+  S.boost = follow(S.boost, 0, 1.4, dt);
+  S.speed = follow(S.speed, (hit.card !== undefined && !S.zeroG ? base * HOVER_PACE : base) + (home ? S.boost : 0), 5, dt);
+  const u = S.speed * dt, own = clamp(u, 0, base * dt);
+  S.scroll += u; S.turn += u - own * (1 - TURN_SHARE);
+  S.vel = S.speed;
+  sound.speed = Math.abs(S.speed - base) * 0.6;
+  S.lean = follow(S.lean, clamp((S.speed - base) * 0.04, -0.25, 0.25), 3, dt);
+
+  // the pointer, smoothed: the camera leans with it and he turns toward it
+  S.ptrSmooth.lerp(S.ptrIn ? S.ptr : _zero, 1 - Math.exp(-3 * dt));
+  main.view(S.ptrSmooth); front.view(S.ptrSmooth);
 
   // him: spin with friction, level back, tumble in zero gravity
   const F = S.fig;
@@ -503,12 +555,24 @@ function frame(now) {
     if (S.zeroG) { F.tipX += F.tipV * dt * 0.6; F.tipZ += F.tipV * dt * 0.35; F.spinV = Math.max(F.spinV, 0.18); }
     else { F.tipX *= Math.exp(-dt * 2.4); F.tipZ *= Math.exp(-dt * 2.4); F.tipV *= Math.exp(-dt * 2); }
   }
-  if (!S.pointer.down?.him && !S.zeroG) { const home = Math.round(F.spinY / (Math.PI * 2)) * Math.PI * 2; F.spinY += (home - F.spinY) * (1 - Math.exp(-dt * 0.6)); }
-  const idleSpin = Math.sin(T * 0.21) * 0.25 + Math.sin(S.scroll * 0.5) * 0.15;
-  const st = { spinY: F.spinY + idleSpin, tipX: F.tipX + Math.sin(T * 0.37) * 0.04, tipZ: F.tipZ + Math.sin(T * 0.29 + 1) * 0.035, flail: S.zeroG ? 0.6 : 1, bob: Math.sin(T * 0.8) * 0.12 };
-  const fig = S.front ? front.figure : main.figure;
-  main.figure.pose(T, st); front.figure.pose(T, st);
+  if (!S.pointer.down?.him && !S.zeroG) { const h = Math.round(F.spinY / (Math.PI * 2)) * Math.PI * 2; F.spinY += (h - F.spinY) * (1 - Math.exp(-dt * 0.6)); }
+  const ps = S.ptrSmooth;
+  const st = { spinY: -0.225 + Math.sin(T * 0.31) * 0.22 + ps.x * 0.528 + F.spinY, tipX: Math.sin(T * 0.47) * 0.05 - ps.y * 0.24 - S.lean + F.tipX,
+    tipZ: Math.sin(T * 0.53) * 0.06 + F.tipZ, bob: Math.sin(T * 0.9) * 0.12, air: S.speed - base, weight: S.zeroG ? 1 : 0 };
+  const fig = S.front ? front.figure : main.figure, stage = S.front ? front : main;
+  main.figure.pose(T, st, dt); front.figure.pose(T, st, dt);
   fig.measure();
+
+  // the trail: the sweep's front draws a line of stamps down him, the cursor its own
+  const box = fig.screenBox(stage.camera);
+  trail.setNear(box);
+  if (box && U.uSweep.value < 1 && S.ready) {
+    const f = clamp((-0.07 + 1.14 * U.uSweep.value) / 0.8 + 0.05, 0, 1);
+    const top = (1 - box.y1) * innerHeight, bottom = (1 - box.y0) * innerHeight;
+    trail.steer([box.x0 * innerWidth, box.x1 * innerWidth], top + (bottom - top) * f, U.uLookFrom.value === LOOK.NONE);
+  } else trail.steer(null);
+  trail.uniforms.uTrailSign.value = S.zeroG ? -1 : 1;
+  trail.update(dt, S.ptrIn && S.pointer.x >= 0 ? S.pointer : null, S.ready && !phone());
 
   // ground and cards
   main.ground.copy(WHITE).lerp(PINK, S.groundPink);
@@ -519,13 +583,13 @@ function frame(now) {
   }
   U.uGround.value.copy(main.ground);
   main.gridMat.uniforms.uAlpha.value = 1 - S.groupPinkFade(S.groundPink);
-  main.gridMat.uniforms.uScroll.value = S.scroll;
+  main.gridMat.uniforms.uScroll.value = S.scroll * 0.6 * 0.2;
+  main.gridMat.uniforms.uTurn.value = S.turn * 0.06 * 160 / 8;
   for (const c of main.cards) {
-    c.hover += ((hit.card === c.mesh.userData.card && S.route === 'home' && S.work === null ? 1 : 0) - c.hover) * Math.min(1, dt * 8);
-    c.press += ((c.pressT || 0) - c.press) * Math.min(1, dt * 12);
-    c.mat.uniforms.uFade.value = S.fade; c.mat.uniforms.uHide.value = S.hide;
+    c.hover += ((hit.card === c.mesh.userData.card && S.route === 'home' && S.work === null ? 1 : 0) - c.hover) * (1 - Math.exp(-dt * 9));
+    c.press += ((c.pressT || 0) - c.press) * (1 - Math.exp(-dt * 7));
   }
-  main.layoutCards(S.scroll, S.burst, T, dt, S.zeroG);
+  main.layoutCards(S.scroll, S.turn, S.burst, S.hide, T, dt, S.zeroG, S.fade);
   main.cardGroup.visible = S.hide < 0.999;
 
   // what the pointer is over
@@ -545,26 +609,13 @@ function frame(now) {
   else if (hit.glass) tag = 'glass';
   else if (S.tagOver && S.route === 'contact') tag = S.tagOver;
   else if (S.work !== null && innerWidth > 900) {
-    const box = $('.lb-box').getBoundingClientRect(), x = S.pointer.x, y = S.pointer.y;
-    const inside = x > box.left && x < box.right && y > box.top && y < box.bottom;
-    tag = !inside ? 'close' : x < box.left + box.width * 0.5 ? 'previous' : 'next';
-    if (!inside || S.pointer.x < 0) tag = !inside ? 'close' : tag;
+    const lbBox = $('.lb-box').getBoundingClientRect(), x = S.pointer.x, y = S.pointer.y;
+    const inside = x > lbBox.left && x < lbBox.right && y > lbBox.top && y < lbBox.bottom;
+    tag = !inside ? 'close' : x < lbBox.left + lbBox.width * 0.5 ? 'previous' : 'next';
   }
   showTag(tag);
   placeCursors(!sound.on, !S.revealed);
   drawChip(dt);
-
-  // trail (device px, y up)
-  const pr = main.renderer.getPixelRatio();
-  S.trail.unshift({ x: S.pointer.x * pr, y: (innerHeight - S.pointer.y) * pr, s: 1, sp: 0 });
-  if (S.trail.length > 16) S.trail.length = 16;
-  for (let i = 0; i < 16; i++) {
-    const a = S.trail[i], b = S.trail[i + 1], v = U.uTrail.value[i];
-    if (!a || S.pointer.x < 0) { v.set(0, 0, 0, 0); continue; }
-    const sp = b ? clamp(Math.hypot(a.x - b.x, a.y - b.y) / pr / 45, 0, 1) : 0;
-    v.set(a.x, a.y, (1 - i / 16) * Math.min(1, sp * 3), sp);
-  }
-  U.uTrailOn.value = S.revealed && !phone() ? 1 : 0;
 
   // panels
   if (S.route === 'about') {
@@ -582,13 +633,14 @@ function frame(now) {
   // draw
   const frontVisible = S.front || front.marksOn > 0.001;
   if (frontVisible && (S.route === 'about' || S.route === 'contact')) paintBehind();
-  main.render(!S.front && S.ready);
+  main.render(!S.front && S.ready && S.figReady);
   const fc = $('#gl-front');
   fc.classList.toggle('is-on', frontVisible);
-  if (frontVisible) front.render(S.front, T);
+  if (frontVisible) front.render(S.front && S.figReady, T);
   requestAnimationFrame(frame);
 }
+const _zero = new THREE.Vector2();
 S.groupPinkFade = (k) => clamp(k * 1.4, 0, 1);
-window.__ys = { main, front, S, U };
+window.__ys = { main, front, S, U, trail };
 
 boot();

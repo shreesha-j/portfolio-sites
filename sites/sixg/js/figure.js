@@ -1,10 +1,12 @@
-// The falling figure: a procedural, faceless mannequin in a puffer suit and glossy pink sneakers, built from
-// lathed tubes (no scan, no model file). Its materials share one set of uniforms that drive the "look sweep"
-// (a ragged front running head to feet, burning pink at its edge), the glass look on About (it bends what is
-// drawn behind it), cracks in that glass, cloth waves, and the cursor's coloured trail.
+// The falling figure: an original young man (built in tools/make_figure.py from the MakeHuman CC0 base mesh,
+// posed mid-jump and dressed in our own puffer jacket, baggy trousers, knit cap, sunglasses and pink sneakers),
+// loaded from assets/figure/ as one skinned mesh with 19 bones. Its materials share one set of uniforms that
+// drive the "look sweep" (a ragged front running head to feet, burning pink at its edge), the glass look on
+// About (it bends what is drawn behind it), cracks in that glass, and cloth waves.
 import * as THREE from 'three';
 
 export const LOOK = { NONE: -1, CLOTH: 0, GLASS: 1 };
+export const FIG_H = 5.2; // his height in world units (head-to-toe of the pose, hands included)
 
 export const U = {
   uTime: { value: 0 },
@@ -12,20 +14,18 @@ export const U = {
   uLookFrom: { value: -1 },
   uLookTo: { value: 0 },
   uEdge: { value: new THREE.Color('#ff295e') },
-  uMinY: { value: -6 },
-  uSizeY: { value: 12 },
+  uMinY: { value: -2.6 },
+  uSizeY: { value: 5.2 },
   uRootInv: { value: new THREE.Matrix4() },
-  uCloth: { value: 0.05 },
+  uCloth: { value: new THREE.Vector2(0, 0.06) }, // phase, amplitude (model units)
   uBehind: { value: null },
   uScreen: { value: new THREE.Vector2(1, 1) },
   uGround: { value: new THREE.Color(1, 1, 1) },
-  uGlassA: { value: new THREE.Vector4(0.018, 0.07, 0, 0.22) }, // bend, edge bend, frost, parting
-  uGlassB: { value: new THREE.Vector4(0.5, 0.2, 0.42, 0.55) }, // folds, rough, reflect, rim
-  uGlassTint: { value: new THREE.Color(0.97, 0.98, 1.0) },
-  uGlassDeep: { value: new THREE.Color(0.72, 0.78, 0.9) },
+  uGlassA: { value: new THREE.Vector4(0.016, 0.05, 0.0065, 0.5) }, // bend, edge bend, frost, parting
+  uGlassB: { value: new THREE.Vector4(0.55, 0.2, 0.11, 0.68) }, // folds, rough, reflect, rim
+  uGlassTint: { value: new THREE.Color(0.975, 0.98, 0.995) },
+  uGlassDeep: { value: new THREE.Color(0.5, 0.56, 0.74) },
   uCracks: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] },
-  uTrail: { value: Array.from({ length: 16 }, () => new THREE.Vector4()) },
-  uTrailOn: { value: 0 },
 };
 
 const NOISE = /* glsl */ `
@@ -45,6 +45,7 @@ vec2 fshard(vec3 p) {
   return vec2(sqrt(d2) - sqrt(d1), fhash3(at + home + 3.1));
 }`;
 
+// kind: 0 cloth, 1 skin, 2 shoe, 3 hard gloss (glasses, eyes)
 function patch(mat, kind) {
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
@@ -53,15 +54,17 @@ function patch(mat, kind) {
     if (kind === 0) sh.defines.CLOTH = 1;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-        uniform float uTime; uniform float uCloth; uniform mat4 uRootInv;
-        varying vec3 vW; varying vec3 vFig;`)
+        uniform vec2 uCloth; uniform mat4 uRootInv; uniform float uMinY; uniform float uSizeY;
+        varying vec3 vW; varying vec3 vFig; varying vec3 vRest;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vRest = position;
         #ifdef CLOTH
         {
-          vec3 wp0 = (modelMatrix * vec4(position, 1.0)).xyz;
-          float wa = dot(wp0, vec3(0.35, 1.0, 0.25)) * 0.9 - uTime * 2.6;
-          float wb = dot(wp0, vec3(-0.6, 0.8, 0.45)) * 1.5 - uTime * 4.1 + 1.3;
-          transformed += normal * uCloth * (0.62 * sin(wa) + 0.38 * sin(wb));
+          // waves running up his clothes in the air (none at the cuffs' ends: the colour's alpha carries how loose)
+          vec3 at = position / 17.0;
+          float wa = dot(at, vec3(0.35, 1.0, 0.25)) * 6.2 * 6.2832 * 0.16 - uCloth.x;
+          float wb = dot(at, vec3(-0.6, 0.8, 0.45)) * 6.2 * 6.2832 * 0.27 - uCloth.x * 1.6 + 1.3;
+          transformed += uCloth.y * vec3(0.62 * sin(wa), 0.25 * sin(wb + 0.7), 0.38 * sin(wb) + 0.3 * cos(wa * 0.8));
         }
         #endif`)
       .replace('#include <project_vertex>', `#include <project_vertex>
@@ -72,28 +75,51 @@ function patch(mat, kind) {
         uniform float uTime; uniform float uSweep; uniform float uLookFrom; uniform float uLookTo; uniform vec3 uEdge;
         uniform float uMinY; uniform float uSizeY; uniform sampler2D uBehind; uniform vec2 uScreen; uniform vec3 uGround;
         uniform vec4 uGlassA; uniform vec4 uGlassB; uniform vec3 uGlassTint; uniform vec3 uGlassDeep; uniform vec4 uCracks[3];
-        uniform vec4 uTrail[16]; uniform float uTrailOn;
-        varying vec3 vW; varying vec3 vFig;
+        varying vec3 vW; varying vec3 vFig; varying vec3 vRest;
         ${NOISE}`)
-      .replace('#include <map_fragment>', `#include <map_fragment>
-        // the look's sweep: head to feet, a ragged blocky front, burning pink at its edge
-        vec3 qb = floor(vFig * 3.2) / 3.2;
-        float patches = uSweep < 1.0 ? smoothstep(0.2, 0.8, fnoise3(qb * 0.9) * 0.65 + fnoise3(qb * 2.3 + 7.0) * 0.35) : 0.0;
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        // the look's sweep: head to feet (as posed), a ragged front, burning pink at its edge
+        vec3 qb = vFig * (17.0 / ${FIG_H.toFixed(1)}) * 0.3;
+        float patches = uSweep < 1.0 ? smoothstep(0.2, 0.8, fnoise3(qb * 1.7) * 0.65 + fnoise3(qb * 4.3 + 7.0) * 0.35) : 0.0;
         float fromHead = 1.0 - (vW.y - uMinY) / uSizeY;
         float field = fromHead * 0.8 + patches * 0.2;
-        float cutC = mix(-0.12, 1.07, uSweep);
+        float cutC = mix(-0.07, 1.07, uSweep);
         bool swept = field <= cutC;
         float L = swept ? uLookTo : uLookFrom;
         if (L < -0.5) discard;
-        float burn = uSweep >= 1.0 ? 0.0 : swept ? smoothstep(cutC - 0.12, cutC, field) : (uLookTo < -0.5 ? 1.0 - smoothstep(cutC, cutC + 0.12, field) : 0.0);
-        if (L > 0.5) diffuseColor.rgb = vec3(1.0);
+        float burn = uSweep >= 1.0 ? 0.0 : swept ? smoothstep(cutC - 0.07, cutC, field) : (uLookTo < -0.5 ? 1.0 - smoothstep(cutC, cutC + 0.07, field) : 0.0);
+        float shade = vColor.g;
+        #if KIND == 1
+        {
+          float hairK = 1.0 - smoothstep(0.08, 0.5, vColor.r);
+          float hn = fnoise3(vRest * vec3(70.0, 140.0, 70.0)) * 0.6 + fnoise3(vRest * 190.0) * 0.4;
+          diffuseColor.rgb *= mix(1.0, 0.55 + 1.1 * hn, hairK);
+          // and a faint unevenness in the skin itself
+          diffuseColor.rgb *= 0.94 + 0.12 * fnoise3(vRest * 38.0) * (1.0 - hairK);
+        }
+        #endif
+        if (L > 0.5) diffuseColor.rgb = vec3(mix(1.0, shade, 0.6));
         diffuseColor.rgb = mix(diffuseColor.rgb, uEdge, burn);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        #if KIND == 0
+        if (L < 0.5) {
+          // fine crumples in the fabric (as a bump on the rest shape)
+          vec3 rp = vRest * vec3(3.2, 4.4, 3.2);
+          float h = fnoise3(rp) * 0.7 + fnoise3(rp * 2.3 + 4.1) * 0.3;
+          vec3 dpdx = dFdx(-vViewPosition), dpdy = dFdy(-vViewPosition);
+          float dhx = dFdx(h), dhy = dFdy(h);
+          vec3 r1 = cross(dpdy, normal), r2 = cross(normal, dpdx);
+          float det = dot(dpdx, r1);
+          vec3 grad = sign(det) * (dhx * r1 + dhy * r2);
+          normal = normalize(abs(det) * normal - grad * 0.011);
+        }
+        #endif`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         if (L > 0.5) metalnessFactor = 1.0;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         if (L > 0.5) roughnessFactor = uGlassB.y;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += uEdge * burn * 0.6;`)
+        totalEmissiveRadiance += uEdge * burn;`)
       .replace('#include <opaque_fragment>', `
         {
           float facing = clamp(dot(nonPerturbedNormal, geometryViewDir), 0.0, 1.0);
@@ -105,7 +131,7 @@ function patch(mat, kind) {
             float crack = 0.0, shardLight = 0.0;
             for (int i = 0; i < 3; i++) {
               float reach = uCracks[i].w; if (reach <= 0.0) continue;
-              vec3 from = (vFig - uCracks[i].xyz) * 0.8; float far = length(from);
+              vec3 from = (vFig - uCracks[i].xyz) * (${(17 / FIG_H).toFixed(3)} * 0.3); float far = length(from);
               if (far >= reach) continue;
               float ragged = far < reach * 0.51 ? reach : reach * (0.72 + 0.28 * fnoise3(vFig * 1.3 + float(i) * 9.0));
               if (far >= ragged) continue;
@@ -116,28 +142,23 @@ function patch(mat, kind) {
               at += (vec2(s.y, fract(s.y * 7.13)) - 0.5) * 0.034 * inside * wide;
             }
             vec2 parted = bn.xy * uGlassA.w * (uGlassA.x + uGlassA.y * edge) * wide;
-            vec3 seen = vec3(texture2D(uBehind, at - parted).r, texture2D(uBehind, at).g, texture2D(uBehind, at + parted).b);
+            // a little frost: eight reads on a golden spiral, each colour from its own side
+            float spin = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2832;
+            vec3 seen = vec3(0.0);
+            for (int i = 0; i < 8; i++) {
+              float turn = spin + float(i) * 2.39996;
+              vec2 p = at + vec2(cos(turn), sin(turn)) * sqrt((float(i) + 0.5) / 8.0) * uGlassA.z * wide;
+              seen.r += texture2D(uBehind, p - parted).r;
+              seen.g += texture2D(uBehind, p).g;
+              seen.b += texture2D(uBehind, p + parted).b;
+            }
+            seen /= 8.0;
             vec3 through = mix(uGlassTint, uGlassDeep, edge);
-            outgoingLight = mix(seen * through, outgoingLight, clamp(uGlassB.z + uGlassB.w * edge, 0.0, 1.0));
+            vec3 surface = vec3(dot(outgoingLight, vec3(0.299, 0.587, 0.114)));
+            outgoingLight = mix(seen * uGround * through, surface, clamp(uGlassB.z + uGlassB.w * edge, 0.0, 1.0));
             outgoingLight = mix(outgoingLight * (1.0 + shardLight * 0.22), vec3(1.0), crack * 0.92);
           }
           outgoingLight = mix(outgoingLight, uEdge, burn);
-          // the cursor's trail across him: colour by speed, added on display values
-          if (uTrailOn > 0.5) {
-            float blk = 7.0 * uScreen.y / 900.0; vec2 px = (floor(gl_FragCoord.xy / blk) + 0.5) * blk; float best = 0.0, sp = 0.0;
-            for (int i = 0; i < 15; i++) {
-              vec4 a = uTrail[i], b = uTrail[i + 1];
-              if (a.z <= 0.0 || b.z <= 0.0) continue;
-              vec2 e = b.xy - a.xy, w = px - a.xy; float h = clamp(dot(w, e) / max(dot(e, e), 1.0), 0.0, 1.0);
-              float d = length(w - e * h); float r = 26.0 * uScreen.y / 900.0;
-              float k = exp(-d * d / (r * r)) * mix(a.z, b.z, h);
-              if (k > best) { best = k; sp = mix(a.w, b.w, h); }
-            }
-            vec3 lo = vec3(0.85, 0.05, 0.12), mid = vec3(1.0, 0.16, 0.37), hi = vec3(1.0, 0.62, 0.74);
-            vec3 ramp = mix(mix(lo, mid, smoothstep(0.0, 0.5, sp)), hi, smoothstep(0.5, 1.0, sp));
-            vec3 shown = clamp(pow(max(outgoingLight, 0.0), vec3(1.0 / 2.2)) + ramp * best * (0.6 + sp), 0.0, 1.0);
-            outgoingLight = pow(shown, vec3(2.2));
-          }
         }
         #include <opaque_fragment>`);
   };
@@ -145,156 +166,181 @@ function patch(mat, kind) {
   return mat;
 }
 
-// ---- geometry ----
-const TAU = Math.PI * 2;
-// a tube hanging from its joint along -Y: profile r(t), cross-section scale, folds; hemispherical caps
-function tube(len, prof, { sx = 1, sz = 1, folds = 0.05, foldFreq = 5.5, seed = 1, N = 30, M = 34, capTop = 1, capEnd = 1 } = {}) {
-  const rings = [];
-  const r0 = prof(0), r1 = prof(1);
-  for (let k = 0; k <= 7; k++) { const f = (k / 7) * Math.PI / 2; rings.push([r0 * Math.cos(f) * 0.9 * capTop, r0 * Math.sin(f), 0]); }
-  for (let k = 1; k < M; k++) { const t = k / M; rings.push([-t * len, prof(t), t]); }
-  for (let k = 0; k <= 7; k++) { const f = Math.PI / 2 + (k / 7) * Math.PI / 2; rings.push([-len + r1 * Math.cos(f) * 0.9 * capEnd, r1 * Math.sin(f), 1]); }
-  const pos = [], idx = [];
-  rings.forEach(([y, r, t], j) => {
-    for (let i = 0; i < N; i++) {
-      const a = (i / N) * TAU;
-      const fold = 1 + folds * (Math.sin(t * len * foldFreq + 1.7 * Math.sin(a * 2 + seed) + seed) * 0.7 + Math.sin(a * 5 + t * 9 + seed * 3) * 0.3) * Math.min(1, r * 3);
-      const rr = r * fold;
-      pos.push(Math.sin(a) * rr * sx, y, Math.cos(a) * rr * sz);
-    }
-  });
-  for (let j = 0; j < rings.length - 1; j++) for (let i = 0; i < N; i++) {
-    const a = j * N + i, b = j * N + ((i + 1) % N), c = (j + 1) * N + i, d = (j + 1) * N + ((i + 1) % N);
-    idx.push(a, c, b, b, c, d);
-  }
+// ---- the model: one fetch, shared by both canvases ----
+const BASE = new URL('../assets/figure/', import.meta.url);
+const small = matchMedia('(max-width: 640px), (max-width: 1100px) and (orientation: portrait)').matches;
+const NAME = small ? 'figure-phone' : 'figure';
+export const figureData = Promise.all([
+  fetch(new URL(NAME + '.json', BASE)).then((r) => r.json()),
+  fetch(new URL(NAME + '.bin', BASE)).then((r) => r.arrayBuffer()),
+]).then(([meta, buf]) => ({ meta, buf }));
+
+function buildGeometry({ meta, buf }) {
+  const L = meta.layout, n = meta.count;
+  const view = (T, key, k = 1) => new T(buf, L[key][0], L[key][1]);
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setIndex(idx); g.computeVertexNormals();
-  return g;
+  // positions arrive as int16 in the box bmin..bmax
+  const q = view(Int16Array, 'position'), lo = meta.bmin, hi = meta.bmax, p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) p[i * 3 + k] = lo[k] + ((q[i * 3 + k] + 32768) / 65535) * (hi[k] - lo[k]);
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const nq = view(Int8Array, 'normal'), nn = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const x = nq[i * 4] / 127, y = nq[i * 4 + 1] / 127, z = nq[i * 4 + 2] / 127, l = Math.hypot(x, y, z) || 1; nn[i * 3] = x / l; nn[i * 3 + 1] = y / l; nn[i * 3 + 2] = z / l; }
+  g.setAttribute('normal', new THREE.BufferAttribute(nn, 3));
+  g.setAttribute('skinIndex', new THREE.Uint8BufferAttribute(view(Uint8Array, 'skinIndex'), 4));
+  g.setAttribute('skinWeight', new THREE.Uint8BufferAttribute(view(Uint8Array, 'skinWeight'), 4, true));
+  g.setAttribute('color', new THREE.Uint8BufferAttribute(view(Uint8Array, 'color'), 3, true));
+  g.setIndex(new THREE.BufferAttribute(view(meta.index32 ? Uint32Array : Uint16Array, 'index'), 1));
+  meta.parts.forEach((pt, i) => g.addGroup(pt.start, pt.count, i));
+  g.computeBoundingSphere();
+  let pick = null;
+  if (L.pickPosition) {
+    pick = new THREE.BufferGeometry();
+    pick.setAttribute('position', new THREE.BufferAttribute(view(Float32Array, 'pickPosition'), 3));
+    pick.setIndex(new THREE.BufferAttribute(view(meta.pick32 ? Uint32Array : Uint16Array, 'pickIndex'), 1));
+    pick.computeBoundingSphere(); pick.computeBoundingBox();
+  }
+  return { g, pick };
 }
-const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+let shared = null;
+
+function materials() {
+  const M = (o, kind) => patch(new THREE.MeshPhysicalMaterial({ vertexColors: true, ...o }), kind);
+  return {
+    skin: M({ color: 0xe6b9a0, roughness: 0.5, sheen: 0.4, sheenColor: new THREE.Color(0xffb8a0), sheenRoughness: 0.55, envMapIntensity: 0.5 }, 1),
+    eyes: M({ color: 0x0c0a09, roughness: 0.08, clearcoat: 1, envMapIntensity: 1 }, 3),
+    jacket: M({ color: 0x121214, roughness: 0.72, sheen: 0.7, sheenColor: new THREE.Color(0x26262c), sheenRoughness: 0.45, clearcoat: 0.06, clearcoatRoughness: 0.5, envMapIntensity: 0.5, side: THREE.DoubleSide }, 0),
+    pants: M({ color: 0x131315, roughness: 0.9, sheen: 0.7, sheenColor: new THREE.Color(0x24242a), sheenRoughness: 0.6, envMapIntensity: 0.45, side: THREE.DoubleSide }, 0),
+    cap: M({ color: 0x0f0f11, roughness: 0.95, sheen: 0.8, sheenColor: new THREE.Color(0x26262a), sheenRoughness: 0.7, envMapIntensity: 0.35, side: THREE.DoubleSide }, 0),
+    frame: M({ color: 0x030304, roughness: 0.4, specularIntensity: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.2, envMapIntensity: 0.15, side: THREE.DoubleSide }, 3),
+    lens: M({ color: 0x010102, roughness: 0.1, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.35, side: THREE.DoubleSide }, 3),
+    shoe: M({ color: 0xe01848, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 2.2 }, 2),
+    sole: M({ color: 0xe83a66, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.1, envMapIntensity: 1.4 }, 2),
+  };
+}
+
+// the idle motion of his limbs: six chains (body, head, two arms, two legs), each bone a damped echo of its chain
+const CHAINS = [[0.53, 0], [0.33, 5.1], [0.78, 1.3], [0.71, 3.9], [0.63, 0.7], [0.58, 2.4]];
+const AXIS_PHASE = [0, 2.3, 4.1];
+const arm = (c, s) => ({ [`clavicle${s > 0 ? 'L' : 'R'}`]: { c, lag: 0, amp: [0.033, 0.015, 0.058 * s], air: [-0.045, 0, 0.06 * s], k: 28 },
+  [`upperarm${s > 0 ? 'L' : 'R'}`]: { c, lag: 0.25, amp: [0.13, 0.065, 0.16 * s], air: [-0.24, 0, 0.18 * s], k: 22 },
+  [`forearm${s > 0 ? 'L' : 'R'}`]: { c, lag: 0.65, amp: [0.16, 0.08, 0.19 * s], air: [-0.21, 0, 0.15 * s], k: 15 },
+  [`hand${s > 0 ? 'L' : 'R'}`]: { c, lag: 1.1, amp: [0.22, 0.13, 0.22 * s], air: [-0.27, 0, 0.18 * s], k: 10 } });
+const leg = (c, s) => ({ [`thigh${s > 0 ? 'L' : 'R'}`]: { c, lag: 0, amp: [0.11, 0.05, 0.08 * s], air: [0.15, 0, 0.045 * s], k: 20 },
+  [`shin${s > 0 ? 'L' : 'R'}`]: { c, lag: 0.5, amp: [0.16, 0.05, 0.065 * s], air: [0.21, 0, 0], k: 14 },
+  [`foot${s > 0 ? 'L' : 'R'}`]: { c, lag: 1, amp: [0.22, 0.065, 0.095 * s], air: [0.24, 0, 0], k: 10 } });
+const MOVES = {
+  hips: { c: 0, lag: 0, amp: [0.025, 0.033, 0.033], air: [0.045, 0, 0], k: 30 },
+  spine: { c: 0, lag: 0.3, amp: [0.04, 0.033, 0.033], air: [0.06, 0, 0], k: 26 },
+  chest: { c: 0, lag: 0.6, amp: [0.048, 0.048, 0.033], air: [0.075, 0, 0], k: 22 },
+  neck: { c: 1, lag: 0, amp: [0.035, 0.05, 0.02], air: [-0.04, 0, 0], k: 20 },
+  head: { c: 1, lag: 0.5, amp: [0.05, 0.09, 0.03], air: [-0.06, 0, 0], k: 16 },
+  ...arm(2, 1), ...arm(3, -1), ...leg(4, 1), ...leg(5, -1),
+};
 
 export class Figure {
   constructor() {
-    const cloth = patch(new THREE.MeshPhysicalMaterial({ color: 0x1f1f22, roughness: 0.72, metalness: 0, sheen: 1, sheenColor: new THREE.Color(0x707078), sheenRoughness: 0.45, envMapIntensity: 0.8 }), 0);
-    const knit = patch(new THREE.MeshPhysicalMaterial({ color: 0x1e1e20, roughness: 0.9, sheen: 0.6, sheenColor: new THREE.Color(0x666666), envMapIntensity: 0.3 }), 0);
-    const skin = patch(new THREE.MeshPhysicalMaterial({ color: 0xd9b39b, roughness: 0.55, sheen: 0.3, sheenColor: new THREE.Color(0xffd8c8), envMapIntensity: 0.5 }), 1);
-    const shoe = patch(new THREE.MeshPhysicalMaterial({ color: 0xff2a5c, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.1 }), 2);
-    const sole = patch(new THREE.MeshPhysicalMaterial({ color: 0xff4f78, roughness: 0.4, clearcoat: 0.6, envMapIntensity: 0.8 }), 2);
-    const visor = patch(new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: 0.06, metalness: 0.4, clearcoat: 1, envMapIntensity: 1.4, side: THREE.DoubleSide }), 3);
-    this.materials = [cloth, knit, skin, shoe, sole, visor];
-
-    const root = (this.root = new THREE.Group());
-    const body = (this.body = new THREE.Group());
-    root.add(body);
-    const add = (parent, geo, mat, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1]) => {
-      const m = new THREE.Mesh(geo, mat); m.position.set(...p); m.rotation.set(...r); m.scale.set(...s); parent.add(m); return m;
-    };
-    const joint = (parent, p) => { const g = new THREE.Group(); g.position.set(...p); parent.add(g); return g; };
-
-    // pelvis + pants top
-    add(body, new THREE.SphereGeometry(1, 40, 28), cloth, [0, -0.25, 0], [0, 0, 0], [1.28, 0.92, 0.92]);
-    // torso: puffer jacket hanging from the collar
-    const torso = (this.torso = joint(body, [0, 0.1, 0]));
-    const jacket = tube(3.55, (t) => 0.82 + 0.5 * smooth(0, 0.16, t) - 0.1 * smooth(0.3, 0.8, t) + 0.12 * smooth(0.8, 0.95, t), { sx: 1.08, sz: 0.74, folds: 0.06, foldFreq: 3.2, seed: 2, N: 40 });
-    add(torso, jacket, cloth, [0, 3.2, 0]);
-    add(torso, new THREE.TorusGeometry(0.58, 0.33, 18, 36), cloth, [0, 3.22, 0.02], [Math.PI / 2 + 0.15, 0, 0], [1.05, 1, 1]); // collar
-    add(torso, new THREE.SphereGeometry(1, 28, 18), cloth, [0, 2.92, -0.55], [0, 0, 0], [0.95, 0.58, 0.45]); // hood behind the neck
-    // head
-    const head = (this.head = joint(torso, [0, 3.5, 0.12]));
-    add(head, new THREE.CylinderGeometry(0.3, 0.34, 0.6, 20), skin, [0, -0.05, 0]);
-    add(head, new THREE.SphereGeometry(0.66, 40, 30), skin, [0, 0.48, 0.02], [0, 0, 0], [0.9, 1.08, 0.98]);
-    add(head, new THREE.SphereGeometry(0.69, 40, 20, 0, TAU, 0, 1.62), knit, [0, 0.66, -0.03], [-0.18, 0, 0.06], [1.02, 1.12, 1.03]); // beanie
-    add(head, new THREE.TorusGeometry(0.67, 0.11, 12, 40), knit, [0, 0.62, -0.02], [Math.PI / 2 - 0.18, 0, 0.06], [1, 1.04, 1]); // its cuff
-    add(head, new THREE.CylinderGeometry(0.66, 0.6, 0.27, 40, 1, true, -1.35, 2.7), visor, [0, 0.46, 0.06], [0.06, 0, 0]);
-    add(head, new THREE.SphereGeometry(0.11, 12, 10), skin, [0, 0.28, 0.6], [0, 0, 0], [0.8, 1, 1]); // nose bump
-
-    // arms (tubes hang along -Y from the shoulder joints)
-    const arm = (side) => {
-      const sh = joint(torso, [side * 1.32, 2.55, 0]);
-      add(sh, new THREE.SphereGeometry(0.58, 24, 18), cloth, [0, -0.05, 0]);
-      add(sh, tube(1.7, (t) => 0.53 - 0.08 * t, { folds: 0.07, foldFreq: 5, seed: 3 + side }), cloth);
-      const el = joint(sh, [0, -1.65, 0]);
-      add(el, tube(1.6, (t) => 0.46 - 0.08 * t + 0.09 * smooth(0.6, 0.85, t) - 0.1 * smooth(0.9, 1, t), { folds: 0.08, foldFreq: 6, seed: 5 + side }), cloth);
-      const wr = joint(el, [0, -1.6, 0]);
-      const hand = joint(wr, [0, -0.1, 0]);
-      add(hand, new THREE.SphereGeometry(0.3, 20, 16), skin, [0, -0.38, 0], [0, 0, 0], [0.95, 1.45, 0.62]);
-      add(hand, new THREE.CapsuleGeometry(0.1, 0.32, 6, 10), skin, [side * 0.24, -0.25, 0.08], [0, 0, side * 0.6]);
-      return { sh, el, wr };
-    };
-    this.armR = arm(-1); this.armL = arm(1);
-
-    // legs
-    const leg = (side) => {
-      const hp = joint(body, [side * 0.62, -0.45, 0]);
-      add(hp, tube(2.95, (t) => 0.7 - 0.12 * t, { folds: 0.075, foldFreq: 4.2, seed: 7 + side }), cloth);
-      const kn = joint(hp, [0, -2.9, 0]);
-      add(kn, tube(2.75, (t) => 0.58 - 0.06 * t + 0.14 * smooth(0.55, 0.85, t) - 0.16 * smooth(0.9, 1, t), { folds: 0.1, foldFreq: 5.2, seed: 9 + side }), cloth);
-      const an = joint(kn, [0, -2.75, 0]);
-      // chunky sneaker: an upper and a thick sole, toe toward +Z
-      const ft = joint(an, [0, -0.15, 0.1]);
-      add(ft, new THREE.CapsuleGeometry(0.42, 0.95, 10, 24), shoe, [0, -0.08, 0.35], [Math.PI / 2, 0, 0], [1.0, 1, 0.82]);
-      add(ft, new THREE.CapsuleGeometry(0.46, 1.05, 10, 24), sole, [0, -0.36, 0.36], [Math.PI / 2, 0, 0], [1.04, 1, 0.42]);
-      add(ft, new THREE.SphereGeometry(0.4, 20, 14), shoe, [0, 0.22, -0.05], [0, 0, 0], [1, 0.8, 1]);
-      return { hp, kn, an, ft };
-    };
-    this.legR = leg(-1); this.legL = leg(1);
-
-    root.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; } });
-    this.meshes = []; root.traverse((o) => o.isMesh && this.meshes.push(o));
-    // a sample of vertices for the silhouette (About's text flows round it)
-    this.samples = this.meshes.map((m) => { const p = m.geometry.attributes.position, s = []; for (let i = 0; i < p.count; i += 5) s.push(new THREE.Vector3().fromBufferAttribute(p, i)); return { m, s }; });
+    this.materials = materials();
+    this.root = new THREE.Group();      // turned by drag, idle and zero gravity
+    this.body = new THREE.Group();      // scaled to FIG_H and centred
+    this.root.add(this.body);
+    this.meshes = [];                   // what rays hit (a light copy of him, not drawn)
+    this.samples = [];
     this.box = new THREE.Box3();
+    this.chainAt = CHAINS.map(([, ph]) => ph);
+    this.ready = figureData.then((d) => this.build(d));
+  }
+  // his materials keep their own reflection strengths: give them the scene's studio directly
+  useEnvironment(tex) {
+    for (const m of Object.values(this.materials)) { m.envMap = tex; m.envMapIntensity *= 0.8; m.needsUpdate = true; }
   }
 
-  // the pose of a free fall, plus slow flailing; state: { spinY, tipX, tipZ, flail }
-  pose(t, st) {
-    const f = st.flail ?? 1, s = (fq, ph, a) => Math.sin(t * fq + ph) * a * f;
-    const { armR, armL, legR, legL } = this;
-    this.body.rotation.set(0.12 + s(0.9, 1, 0.03), 0, -0.06 + s(0.7, 2, 0.03));
-    this.torso.rotation.set(0.1 + s(1.1, 0.4, 0.03), s(0.6, 1.2, 0.05), 0.04);
-    this.head.rotation.set(-0.12 + s(1.3, 0.2, 0.05), 0.18 + s(0.8, 2.1, 0.08), 0.1);
-    // his right arm (screen left): out to the side, forearm up
-    armR.sh.rotation.set(0.1 + s(1.7, 0.3, 0.08), -0.25, -1.55 + s(1.4, 1.1, 0.08));
-    armR.el.rotation.set(0.15, 0, -0.12 + s(2.1, 0.5, 0.1));
-    armR.wr.rotation.set(0.3, 0, -0.4 + s(2.5, 1.5, 0.15));
-    // his left arm (screen right): raised high
-    armL.sh.rotation.set(-0.05 + s(1.5, 2.4, 0.08), 0.2, 2.35 + s(1.2, 0.7, 0.08));
-    armL.el.rotation.set(0.15, 0, 0.62 + s(1.9, 1.7, 0.12));
-    armL.wr.rotation.set(0.2, 0, 0.2 + s(2.3, 0.9, 0.15));
-    // his right leg (screen left): down, knee bent back
-    legR.hp.rotation.set(0.32 + s(1.3, 0.1, 0.08), 0.15, -0.28 + s(1.1, 2.5, 0.06));
-    legR.kn.rotation.set(-0.95 + s(1.6, 1.4, 0.1), 0, 0.62);
-    legR.an.rotation.set(0.35, 0, 0.25);
-    // his left leg (screen right): knee up and out
-    legL.hp.rotation.set(0.35 + s(1.2, 2.9, 0.08), -0.2, 1.42 + s(1.0, 0.6, 0.06));
-    legL.kn.rotation.set(-1.25 + s(1.5, 0.4, 0.1), 0.1, -1.2);
-    legL.an.rotation.set(0.45, 0, 0.05);
-    // whole body: centred on its middle, turned and tipped by the drag / zero gravity
+  build(d) {
+    shared ||= buildGeometry(d);
+    const { meta } = d, m = this.materials;
+    const bones = meta.bones.map((b) => { const o = new THREE.Bone(); o.name = b.name; return o; });
+    meta.bones.forEach((b, i) => {
+      const o = bones[i];
+      if (b.parent >= 0) { bones[b.parent].add(o); const p = meta.bones[b.parent].pos; o.position.set(b.pos[0] - p[0], b.pos[1] - p[1], b.pos[2] - p[2]); }
+      else o.position.fromArray(b.pos);
+    });
+    const mesh = new THREE.SkinnedMesh(shared.g, meta.parts.map((p) => m[p.name] || m.jacket));
+    mesh.add(bones[0]);
+    mesh.bind(new THREE.Skeleton(bones));
+    mesh.frustumCulled = false;
+    this.mesh = mesh; this.bones = bones;
+    this.moves = bones.map((b) => ({ bone: b, move: MOVES[b.name], react: [0, 0, 0], speed: [0, 0, 0] })).filter((x) => x.move);
+    const scale = (FIG_H * 1.05) / (meta.maxY - meta.minY), mid = (meta.maxY + meta.minY) / 2; // (a touch taller than the frame's measure: he reads as big as the original)
+    this.body.scale.setScalar(scale);
+    this.body.position.y = -mid * scale;
+    this.body.add(mesh);
+    if (shared.pick) {
+      const pk = new THREE.Mesh(shared.pick, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+      pk.visible = false; this.body.add(pk); this.meshes = [pk];
+      const p = shared.pick.attributes.position;
+      for (let i = 0; i < p.count; i += 2) this.samples.push(new THREE.Vector3().fromBufferAttribute(p, i));
+      this.pickMesh = pk;
+    }
+    return this;
+  }
+
+  // st: { spinY, tipX, tipZ, bob, air (scroll speed, -1..1), weight (0..1, zero gravity) }
+  pose(t, st, dt = 1 / 60) {
     this.root.rotation.set(st.tipX || 0, st.spinY || 0, st.tipZ || 0, 'YXZ');
-    this.root.position.set(0, (st.bob || 0) - 0.25, 0);
-    this.root.scale.setScalar(1.04);
+    this.root.position.set(0, st.bob || 0, 0);
+    if (!this.mesh) return;
+    const w = st.weight || 0, pace = 1 + (0.7 - 1) * w, amp = 1 + (1.6 - 1) * w, lagK = 1 + (2 - 1) * w;
+    const h = Math.min(dt, 1 / 20);
+    for (let c = 0; c < CHAINS.length; c++) this.chainAt[c] += CHAINS[c][0] * pace * h;
+    const air = Math.max(-1, Math.min(1, (st.air || 0) * 0.12)) * (1 + (0.15 - 1) * w);
+    for (const b of this.moves) {
+      const { move } = b, r = this.chainAt[move.c] - move.lag * lagK * CHAINS[move.c][0] * pace, k = move.c === 1 ? 1 : amp;
+      const e = [0, 0, 0];
+      for (let i = 0; i < 3; i++) {
+        const damp = 1.6 * Math.sqrt(move.k);
+        b.speed[i] += (move.k * (air - b.react[i]) - damp * b.speed[i]) * h; b.react[i] += b.speed[i] * h;
+        const s = r + AXIS_PHASE[i];
+        e[i] = move.amp[i] * k * (0.75 * Math.sin(s) + 0.25 * Math.sin(1.73 * s + 2.1)) + move.air[i] * b.react[i];
+      }
+      b.bone.rotation.set(e[0], e[1], e[2]);
+    }
   }
 
-  // after posing: the world box (the sweep runs over it) and the root's inverse (cracks and blocks stick to him)
+  // after posing: the world box (the sweep runs over it) and the root's inverse (cracks stick to him)
   measure() {
     this.root.updateMatrixWorld(true);
     U.uRootInv.value.copy(this.root.matrixWorld).invert();
+    if (!this.pickMesh) return;
     this.box.makeEmpty();
-    for (const { m, s } of this.samples) for (let i = 0; i < s.length; i += 6) this.box.expandByPoint(_v.copy(s[i]).applyMatrix4(m.matrixWorld));
+    const mw = this.pickMesh.matrixWorld;
+    for (let i = 0; i < this.samples.length; i += 3) this.box.expandByPoint(_v.copy(this.samples[i]).applyMatrix4(mw));
     U.uMinY.value = this.box.min.y; U.uSizeY.value = Math.max(1, this.box.max.y - this.box.min.y);
   }
 
   // left/right edges of him on screen, per band of `step` css px
   silhouette(camera, W, H, step = 8) {
     const rows = Math.ceil(H / step), L = new Float32Array(rows).fill(1e9), R = new Float32Array(rows).fill(-1e9);
-    for (const { m, s } of this.samples) for (const p of s) {
-      _v.copy(p).applyMatrix4(m.matrixWorld).project(camera);
+    if (!this.pickMesh) return { L, R, step };
+    const mw = this.pickMesh.matrixWorld;
+    for (const p of this.samples) {
+      _v.copy(p).applyMatrix4(mw).project(camera);
       const x = (_v.x * 0.5 + 0.5) * W, y = (-_v.y * 0.5 + 0.5) * H, r = Math.floor(y / step);
       if (r < 0 || r >= rows) continue;
       if (x < L[r]) L[r] = x; if (x > R[r]) R[r] = x;
     }
     return { L, R, step };
+  }
+
+  // his box on screen (0..1, y up), for the burn's front and the trail
+  screenBox(camera) {
+    const b = { x0: 1, y0: 1, x1: 0, y1: 0 };
+    if (!this.pickMesh) return null;
+    const mw = this.pickMesh.matrixWorld;
+    for (let i = 0; i < this.samples.length; i += 4) {
+      _v.copy(this.samples[i]).applyMatrix4(mw).project(camera);
+      const x = _v.x * 0.5 + 0.5, y = _v.y * 0.5 + 0.5;
+      if (x < b.x0) b.x0 = x; if (x > b.x1) b.x1 = x; if (y < b.y0) b.y0 = y; if (y > b.y1) b.y1 = y;
+    }
+    return b;
   }
 }
 const _v = new THREE.Vector3();
@@ -303,10 +349,10 @@ const _v = new THREE.Vector3();
 export function dressScene(scene, renderer, RoomEnvironment) {
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.035).texture;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9a9a, 1.5));
-  const key = new THREE.DirectionalLight(0xffffff, 2.8); key.position.set(-3, 6, 8); scene.add(key);
-  const fill = new THREE.DirectionalLight(0xffffff, 0.7); fill.position.set(5, 1, 4); scene.add(fill);
-  const rim = new THREE.DirectionalLight(0xffffff, 1.3); rim.position.set(1, 4, -7); scene.add(rim);
+  scene.environmentIntensity = 0.54;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d8d8, 0.67));
+  const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(-3, 6, 8); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.6); rim.position.set(2, 4, -7); scene.add(rim);
 }
 
 // the studio mark as 3D shapes (Contact's glass marks); parsed from the logo's own SVG path (M, C, H, L, Z)
