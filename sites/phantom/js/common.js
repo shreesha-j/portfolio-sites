@@ -91,9 +91,9 @@
   const tr = document.createElement('div');
   tr.className = 'tr'; document.body.appendChild(tr);
   YS.go = (href, color = '#000') => {
-    tr.style.background = color; tr.classList.add('on'); YS.blip(330, 0.12);
+    tr.style.background = color; setTimeout(() => tr.classList.add('on'), 80); YS.blip(330, 0.12); // theirs starts ~80 ms after the click
     sessionStorage.setItem('ys-tr', color);
-    setTimeout(() => (location.href = href), 380);
+    setTimeout(() => (location.href = href), 600); // theirs: FADE_LAYER_ENTER opacity 0→1 .5s ease (.21,.76,.21,1), then the route changes
   };
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-tr]');

@@ -23,7 +23,8 @@ body.pg { background: #000; }
 .media.tall { aspect-ratio: 330 / 523; }
 .media.sq { aspect-ratio: 684 / 780; }
 .pj-statement { padding: 24px 0 40px; }
-.pj-statement h2 { font-size: clamp(1.5rem, 5.5vw, 5.5rem); line-height: .98; font-weight: 800; letter-spacing: -.025em; text-align: center; }
+.pj-statement h2 { font-size: clamp(1.5rem, 5.75vw, 6rem); line-height: .86; font-weight: 800; letter-spacing: -.025em; text-align: left; }
+.pj-statement h2::before { content: ''; display: inline-block; width: 10.9vw; } /* first-line indent (text-indent would also indent every split word) */
 .pj-about { position: relative; display: grid; grid-template-columns: 448px 448px 1fr; column-gap: 24px; padding: 15px 0 40px; margin-top: 40px; }
 .pj-lab { grid-column: 1 / -1; margin-bottom: 24px; }
 .pj-cols { grid-column: 1 / span 2; columns: 2; column-gap: 24px; font-size: 20px; line-height: 24px; font-weight: 400; }

@@ -64,23 +64,9 @@
   const cellFS = `#version 300 es
   precision highp float;
   in vec2 vQ; flat in vec2 vCell; flat in float vAtlas; flat in float vIndex; out vec4 o;
-  uniform sampler2D uC0, uA0, uL0, uC1, uA1, uL1, uL2;
+  uniform sampler2D uC0, uA0, uL0, uC1, uA1, uL1, uL2, uC2, uA2;
   uniform float uActive[4]; uniform float uInt[4]; uniform float uOpacity; uniform float uTime;
   const float MEDIA_ZOOM = .7, BLUR_ZOOM = 20., INACTIVE = .8, BLUR_OP = .7;
-  vec3 pal(float h){ return .5 + .5 * cos(6.2832 * (h + vec3(0., .33, .67))); }
-  // procedural "video" cells (atlas 2): small animated studies, one per cell
-  vec3 proc(float id, vec2 uv, float t){
-    float k = mod(id, 6.); vec3 a = pal(fract(id * .137)), b = pal(fract(id * .137 + .42)); vec2 p = uv - .5;
-    if (k < 1.) { float r = length(p), an = atan(p.y, p.x); float s = sin(an * 3. + t * 1.4 + r * 14. - t * 3.); return mix(a * .25, b, smoothstep(-.2, .9, s)) * smoothstep(.62, .2, r) + a * .08; }
-    if (k < 2.) { float w = sin((uv.y + .08 * sin(uv.x * 9. + t * 1.7)) * 26. - t * 2.); return mix(a, b, smoothstep(-.4, .4, w)); }
-    if (k < 3.) { vec2 c = vec2(.5 + .26 * sin(t * 1.1), .55 - .3 * abs(sin(t * 2.2))); float d = length(uv - c); vec3 bg = mix(b * .9, a * .5, uv.y);
-      float sp = smoothstep(.2, .19, d); vec3 n = normalize(vec3((uv - c) / .2, .6)); float l = clamp(dot(n, normalize(vec3(-.5, .6, .7))), 0., 1.);
-      float shd = smoothstep(.2, .0, length((uv - vec2(c.x, .12)) * vec2(1., 4.))) * .5; return mix(bg * (1. - shd), a * (.3 + .8 * l) + pow(l, 30.), sp); }
-    if (k < 4.) { vec2 q = abs(p); float an = atan(q.y, q.x); float r = length(q); float s = sin(r * 30. - t * 2.5 + sin(an * 6. + t) * 2.); return mix(b * .2, mix(a, b, .5 + .5 * sin(t + r * 6.)), smoothstep(0., .6, s)); }
-    if (k < 5.) { float d = max(abs(p.x), abs(p.y)); float s = fract(d * 8. - t * .6); return mix(a, b, step(.5, s)) * (.6 + .4 * smoothstep(.5, 0., d)); }
-    float v = sin(p.x * 10. + t) + sin(p.y * 12. - t * 1.3) + sin((p.x + p.y) * 9. + t * .7) + sin(length(p) * 14. - t * 2.);
-    return mix(a, b, .5 + .5 * sin(v * 1.4));
-  }
   void main(){
     vec2 q = vec2(vQ.x, 1. - vQ.y);
     vec2 org = vCell / 6.;
@@ -92,7 +78,11 @@
     vec4 video = vec4(0.); vec4 label;
     if (vAtlas < .5) { label = texture(uL0, lab); if (inb) video = vec4(texture(uC0, med).rgb, texture(uA0, med).r); }
     else if (vAtlas < 1.5) { label = texture(uL1, lab); if (inb) video = vec4(texture(uC1, med).rgb, texture(uA1, med).r); }
-    else { label = texture(uL2, lab); if (inb) video = vec4(proc(vCell.y * 6. + vCell.x + 72., mq, uTime), 1.); }
+    else { label = texture(uL2, lab); if (inb) { // "video" cells: the still drifts and breathes (slow push-in, pan, light sweep)
+      float id = vCell.y * 6. + vCell.x, z = 1.08 + .04 * sin(uTime * .35 + id), sw = fract(uTime * .09 + id * .13) * 2.4 - .7;
+      vec2 mv = .5 + (mq - .5) / z + .015 * vec2(sin(uTime * .27 + id), cos(uTime * .31 + id * 1.7));
+      vec3 cv = texture(uC2, org + mv / 6.).rgb; cv += .07 * smoothstep(.12, 0., abs(dot(mq - .5, vec2(.7071)) + .5 - sw));
+      video = vec4(cv, texture(uA2, med).r); } }
     float la = INACTIVE; vec3 bg = vec3(0.);
     for (int i = 0; i < 4; i++) {
       if (int(uActive[i]) == int(vIndex) && uActive[i] >= 0.) {
@@ -100,7 +90,7 @@
         if (vAtlas < 1.5) { vec2 ts = vec2(1. / 2040.);
           for (float x = -2.; x <= 2.; x++) for (float y = -2.; y <= 2.; y++) c += vAtlas < .5 ? texture(uC0, bl + vec2(x, y) * ts).rgb : texture(uC1, bl + vec2(x, y) * ts).rgb;
           c /= 25.; }
-        else c = proc(vCell.y * 6. + vCell.x + 72., bq, uTime);
+        else { vec2 ts = vec2(1. / 2040.); for (float x = -2.; x <= 2.; x++) for (float y = -2.; y <= 2.; y++) c += texture(uC2, bl + vec2(x, y) * ts).rgb; c /= 25.; }
         bg = c * BLUR_OP * uInt[i]; la = mix(INACTIVE, 1., uInt[i]);
       }
     }
@@ -298,17 +288,16 @@
   const k = () => 4.05 / innerHeight;
   cv.addEventListener('pointermove', (e) => {
     S.ndc = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2];
+    S.ptr = [e.clientX, e.clientY];
     if (S.down) {
       const dx = e.clientX - S.start[0], dy = e.clientY - S.start[1];
       if (!S.drag && Math.hypot(dx, dy) > 4) S.drag = true;
       if (S.drag) {
         const nx = S.startScroll[0] + dx * k(), ny = S.startScroll[1] - dy * k();
-        const t = performance.now(), dt = Math.max(8, t - S.last[2]);
-        S.vel = [(nx - S.scroll[0]) / dt * 16.67, (ny - S.scroll[1]) / dt * 16.67]; S.last[2] = t;
+        S.vel = [nx - S.scroll[0], ny - S.scroll[1]]; // like theirs: velocity = the last move's offset, decayed every frame
         S.scroll = [nx, ny];
       }
     }
-    if (S.interactive && !S.drag) setHover(pick(e.clientX, e.clientY));
   });
   cv.addEventListener('pointerdown', (e) => {
     if (!S.interactive) return;
@@ -318,10 +307,9 @@
   const up = (e) => {
     if (!S.down) return;
     S.down = false; S.camZT = 3.43;
-    if (performance.now() - S.last[2] > 80) S.vel = [0, 0];
     if (!S.drag) {
       const kk = pick(e.clientX, e.clientY);
-      if (kk >= 0) { const p = slotProject[kk]; YS.go('project.html?p=' + p.slug, p.bg); }
+      if (kk >= 0) { const p = slotProject[kk]; S.out = performance.now(); YS.go('project.html?p=' + p.slug, p.bg); } // the grid drops out under the colour fill
     }
     S.drag = false;
   };
@@ -329,12 +317,12 @@
 
   // ------------------------------------------------------------------ textures (loaded with progress)
   const textures = {};
-  let loaded = 0; const TOTAL = 13;
+  let loaded = 0; const TOTAL = 15;
   const bump = () => { loaded++; YS.onProgress && YS.onProgress(loaded / TOTAL); };
   const img = (src) => new Promise((res) => { const i = new Image(); i.onload = () => { bump(); res(i); }; i.onerror = () => { bump(); res(null); }; i.src = src; });
   const fontsReady = Promise.all(['500 24px "YS Mono"', '400 12px "YS Mono"', '700 30px "YS Sans"', '500 16px "YS Sans"', '400 16px "YS Sans"', '800 30px "YS Sans"'].map((f) => document.fonts.load(f).then(bump)));
-  Promise.all([img('assets/media-rgb-0.jpg'), img('assets/media-alpha-0.jpg'), img('assets/media-rgb-1.jpg'), img('assets/media-alpha-1.jpg'), fontsReady]).then(([c0, a0, c1, a1]) => {
-    textures.c0 = tex(c0, false); textures.a0 = tex(a0, false); textures.c1 = tex(c1, false); textures.a1 = tex(a1, false);
+  Promise.all([img('assets/media-rgb-0.jpg'), img('assets/media-alpha-0.jpg'), img('assets/media-rgb-1.jpg'), img('assets/media-alpha-1.jpg'), img('assets/media-rgb-2.jpg'), img('assets/media-alpha-2.jpg'), fontsReady]).then(([c0, a0, c1, a1, c2, a2]) => {
+    textures.c0 = tex(c0, false); textures.a0 = tex(a0, false); textures.c1 = tex(c1, false); textures.a1 = tex(a1, false); textures.c2 = tex(c2, false); textures.a2 = tex(a2, false);
     const L = YS.makeLabels(); textures.l = L.map((c) => { bump(); return tex(c, false); });
     S.ready = true; YS.onLoaded && YS.onLoaded();
   });
@@ -383,7 +371,10 @@
     updateIntro();
     // dynamics
     S.camZ = lerp(S.camZ, S.camZT, 0.18, dt);
-    if (!S.down) { S.scroll[0] += S.vel[0] * dt * 60; S.scroll[1] += S.vel[1] * dt * 60; const fr = Math.pow(0.928, dt * 60); S.vel[0] *= fr; S.vel[1] *= fr; }
+    if (S.out) S.opacity = Math.max(0, 1 - (tn - S.out) / 140);
+    if (S.interactive && S.ptr) setHover(pick(S.ptr[0], S.ptr[1])); // like theirs: the cell under the pointer, every frame (also while dragging)
+    if (!S.drag) { S.scroll[0] += S.vel[0]; S.scroll[1] += S.vel[1]; }
+    { const fr = 1 - Math.min(1, 4 * dt); S.vel[0] *= fr; S.vel[1] *= fr; } // velocity.lerp(0, clamp(4·dt))
     S.par[0] = lerp(S.par[0], 0.035 * S.ndc[0], 0.08, dt); S.par[1] = lerp(S.par[1], 0.035 * S.ndc[1], 0.08, dt);
     for (let i = 0; i < 4; i++) S.ints[i] = lerp(S.ints[i], i === 0 && S.active[0] >= 0 ? 1 : 0, 0.082, dt);
 
@@ -408,7 +399,7 @@
       gl.uniformMatrix4fv(U.uProj, false, proj); gl.uniform3fv(U.uCam, cam); gl.uniform2f(U.uOff, o[0], o[1]); gl.uniform1f(U.uZ, S.gz);
       gl.uniform1fv(U.uActive, S.active); gl.uniform1fv(U.uInt, S.ints); gl.uniform1f(U.uOpacity, S.opacity); gl.uniform1f(U.uTime, tn / 1000);
       const bind = (unit, t, loc) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(loc, unit); };
-      bind(0, textures.c0, U.uC0); bind(1, textures.a0, U.uA0); bind(2, textures.l[0], U.uL0); bind(3, textures.c1, U.uC1); bind(4, textures.a1, U.uA1); bind(5, textures.l[1], U.uL1); bind(6, textures.l[2], U.uL2);
+      bind(0, textures.c0, U.uC0); bind(1, textures.a0, U.uA0); bind(2, textures.l[0], U.uL0); bind(3, textures.c1, U.uC1); bind(4, textures.a1, U.uA1); bind(5, textures.l[1], U.uL1); bind(6, textures.l[2], U.uL2); bind(7, textures.c2, U.uC2); bind(8, textures.a2, U.uA2);
       gl.bindVertexArray(vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N);
     }
     if (I.on && I.po > 0) {
@@ -425,8 +416,10 @@
   };
   requestAnimationFrame(frame);
 
+  addEventListener('pageshow', (e) => { if (e.persisted && S.out) { S.out = 0; S.opacity = 1; } }); // back from a case study (bfcache)
   YS.grid = {
     state: S,
+    at(x, y) { const k = pick(x, y); return k < 0 ? -1 : slotProject[k].id; }, // screen point → project id (used by the check scripts)
     setProjects(projs) { const o = S.opacity; const t0 = performance.now(); const step = () => { const t = (performance.now() - t0) / 1000; if (t < 0.25) { S.opacity = o * (1 - t / 0.25); requestAnimationFrame(step); } else if (t < 0.5) { if (!step.done) { step.done = 1; assign(projs); } S.opacity = (t - 0.25) / 0.25; requestAnimationFrame(step); } else S.opacity = 1; }; step(); },
     pause(p) { S.interactive = !p; },
   };

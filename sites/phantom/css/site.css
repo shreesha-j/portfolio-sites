@@ -142,7 +142,7 @@ body.home { overflow: hidden; height: 100vh; }
 
 /* ---------- canvas + transitions ---------- */
 #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #000; touch-action: none; }
-.tr { position: fixed; inset: 0; z-index: 150; pointer-events: none; opacity: 0; transition: opacity .3s cubic-bezier(.16,1,.3,1); }
+.tr { position: fixed; inset: 0; z-index: 150; pointer-events: none; opacity: 0; transition: opacity .5s cubic-bezier(.21,.76,.21,1); }
 .tr.on { opacity: 1; pointer-events: all; }
 .ys-cursor-pointer { cursor: pointer; }
 
