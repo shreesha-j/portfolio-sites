@@ -1,0 +1,40 @@
+{
+ "scale": 0.27441743030832005,
+ "mid": 2.8483502993896286,
+ "half": 2.9,
+ "N": 1024,
+ "views": {
+  "front": 0,
+  "back": 3.14159265,
+  "left": 1.5707963,
+  "right": -1.5707963
+ },
+ "minY": -7.099997358165233,
+ "maxY": 12.79669795694449,
+ "photos": {
+  "front": {
+   "img": "front.jpg",
+   "mask": "front_mask.png",
+   "weight": 1.0,
+   "source": "front_21.png"
+  },
+  "back": {
+   "img": "back.jpg",
+   "mask": "back_mask.png",
+   "weight": 1.0,
+   "source": "back_31.png"
+  },
+  "left": {
+   "img": "left.jpg",
+   "mask": "left_mask.png",
+   "weight": 0.6,
+   "source": "left_42.png"
+  },
+  "right": {
+   "img": "right.jpg",
+   "mask": "right_mask.png",
+   "weight": 0.6,
+   "source": "right_53.png"
+  }
+ }
+}

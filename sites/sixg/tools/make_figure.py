@@ -4,7 +4,8 @@
 skinned mesh with 19 bones (assets/figure/figure.bin + figure.json).
 
 run:  _work/venv/bin/python -I tools/make_figure.py [--phone]     (--phone: one subdivision less, figure-phone.*)
-      debug: NODETAIL=1 (no cloth folds), NOAO=1 (no baked occlusion)
+      debug: NODETAIL=1 (no cloth folds), NOAO=1 (no baked occlusion), NOCLOTHMAP=1 (no photo map)
+      optional: NOSHAPE=0 adds the Hunyuan3D-2mini shape from _work/cloth/shape.npz (off by default, see README)
 data: _work/mh/ (base.obj, rigs/default.mhskel, rigs/default_weights.mhw, targets/...) from
       github.com/makehumancommunity/makehuman, assets released under CC0 1.0.
 """
@@ -259,7 +260,7 @@ def smooth_boundary(P, be, it=20):
     return P
 
 
-def shell(used, Fl, thick, extra_fn=None, levels=2, lip=True, drape=24, keep=0.7, pre=0, envelopes=()):
+def shell(used, Fl, thick, extra_fn=None, levels=2, lip=True, drape=24, keep=0.7, pre=0, envelopes=(), clear=0.1):
     """offset a body patch (posed) outward by thick (per used vert) and let it hang over the body like cloth:
     smooth it, push it back out wherever it came closer than keep*thick, repeat. Then subdivide, smooth and
     add detail along the normals. Returns V, quads, weights, base (pre-detail) positions and body points."""
@@ -280,8 +281,9 @@ def shell(used, Fl, thick, extra_fn=None, levels=2, lip=True, drape=24, keep=0.7
         h = ((S - P) * Nn).sum(1)
         S = S + Nn * np.maximum(0, keep * thick - h)[:, None]
     # cloth does not dip between the muscles: round a body part, push the shell out to a blurred envelope of itself
-    for wfn, A_, B_ in envelopes:
-        S = envelope(S, wfn(used), A_, B_)
+    for env_ in envelopes:
+        wfn, A_, B_ = env_[:3]; kw = env_[3] if len(env_) > 3 else {}
+        S = envelope(S, wfn(used), A_, B_, **kw)
         S = fl.smooth(S, Fl, n_iter=4, lam=0.6, mu=-0.62)
     W = RW[used]; src = P.copy(); T = thick.copy()
     Fq = Fl
@@ -293,6 +295,8 @@ def shell(used, Fl, thick, extra_fn=None, levels=2, lip=True, drape=24, keep=0.7
     if extra_fn is not None and not os.environ.get('NODETAIL'):
         FQ[0] = Fq
         S = S + Nf * extra_fn(S, src, Nf, T)[:, None]
+        h = ((S - src) * Nf).sum(1)                               # (the body stays inside the cloth)
+        S = S + Nf * np.maximum(0, clear - h)[:, None]
     if lip:
         # close the cuffs: a ring back toward the body along every open edge
         be = boundary_loops_edges(Fq)
@@ -415,6 +419,35 @@ def gabor(S, Nf, axis, wavelength, radius, spread_deg, coverage, seed, stretch=2
     return g - 0.25 * g * g        # rounder tops, deeper creases
 
 
+SHAPE = None
+
+
+def shape_points():
+    """optional (NOSHAPE=0): the image-to-3D shape (_work/cloth/shape.npz, Hunyuan3D-2mini, not shipped) in model space,
+    as a dense point cloud"""
+    global SHAPE
+    if SHAPE is None:
+        import make_cloth3d
+        cam = json.load(open(os.path.join(HERE, 'cloth', 'camera.json')))
+        torso_ = bodyset & (wsum('spine', 'chest') > 0.5)
+        P, Fh = make_cloth3d.load_shape(os.path.join(SITE, '_work', 'cloth', 'shape.npz'), cam, os.path.join(SITE, '_work', 'cloth', 'guide', 'front_color.jpg') if os.path.exists(os.path.join(SITE, '_work', 'cloth', 'guide', 'front_color.jpg')) else os.path.join(HERE, 'cloth', 'front_alpha.jpg'), VP, torso_)
+        # densify: the triangles' centres and midpoints too
+        T = Fh
+        pts = [P, P[T].mean(1), 0.5 * (P[T[:, 0]] + P[T[:, 1]]), 0.5 * (P[T[:, 1]] + P[T[:, 2]]), 0.5 * (P[T[:, 2]] + P[T[:, 0]])]
+        SHAPE = np.concatenate(pts)
+    return SHAPE
+
+
+def shape_detail(S, Nf, d_old):
+    """the cloth's relief: our crumpled folds, plus the large soft forms of the generated shape where it agrees
+    with ours (its offset from our shell, smoothed; the photographs carry the fine creases)"""
+    import make_cloth3d
+    off, trust = make_cloth3d.shape_offsets(S, Nf, shape_points())
+    off = np.clip(off, -0.3, 0.3) * trust
+    off = fl.smooth(off, FQ[0], n_iter=12, lam=0.5, mu=0)
+    return 0.75 * d_old + 0.5 * off
+
+
 def build_jacket():
     used, Fl = submesh(BF, jacket_m)
     R = V[used]
@@ -442,12 +475,12 @@ def build_jacket():
         g2 = gabor(S, Nf, ax, 0.5, 0, 28, 0.7, 12, stretch=2.0, F=FQ[0])
         elbow = np.exp(-((u - 1.0) / 0.3) ** 2) * arm
         cuff = smoothstep(1.7, 2.0, u) * arm
-        amp1 = np.where(arm, 0.075 + 0.05 * elbow + 0.03 * cuff, 0.028)
-        d = amp1 * g1 + np.where(arm, 0.03 + 0.03 * elbow + 0.03 * cuff, 0.008) * g2
+        amp1 = np.where(arm, 0.075 + 0.05 * elbow + 0.03 * cuff, 0.01)
+        d = amp1 * g1 + np.where(arm, 0.015 + 0.02 * elbow + 0.03 * cuff, 0.0) * g2
         # a hint of puffer baffles on the body, and the zip
         y = S[:, 1]
-        chan = (ridge(2 * np.pi * (y / 1.3 + 0.1 * NOISE_A(S * 0.6))) - 0.6) * 0.02 * (~arm)
-        zip_ = (-0.06 * np.exp(-(S[:, 0] / 0.03) ** 2) + 0.025 * np.exp(-((np.abs(S[:, 0]) - 0.09) / 0.04) ** 2)) * (S[:, 2] > 0.5) * (~arm)
+        chan = np.zeros(len(S))
+        zip_ = -0.015 * np.exp(-(S[:, 0] / 0.025) ** 2) * (S[:, 2] > 0.5) * (~arm)
         hem = 0.04 * ridge(2 * np.pi * (y - hipY) / 0.2) * (1 - smoothstep(hipY + 0.75, hipY + 1.05, src[:, 1]))
         # deep folds where the raised arms meet the body, fanning out from each armpit (creases, no added bulk)
         for sd in 'LR':
@@ -456,11 +489,15 @@ def build_jacket():
             e1 = np.array([0, -1.0, 0]) - Nf * (-Nf[:, 1:2]); e1 /= np.maximum(np.linalg.norm(e1, axis=1, keepdims=True), 1e-9)
             e2 = np.cross(Nf, e1)
             phi = np.arctan2((q * e2).sum(1), (q * e1).sum(1))
-            wgt = np.exp(-(r / 1.4) ** 2) * smoothstep(0.15, 0.6, r)
-            chan += 0.07 * wgt * (ridge(phi * 5.0 + 0.7 * NOISE_A(S)) - 0.85)
-        d += chan + zip_ + hem + 0.01 * NOISE_C(S)
-        return d
-    S, Fq, W, base, src = shell(used, Fl, th, detail, LEVELS, drape=70, keep=0.12, pre=0)
+            wgt = np.exp(-(r / 1.1) ** 2) * smoothstep(0.15, 0.5, r)
+            chan += 0.035 * wgt * (1 - smoothstep(0.2, 0.7, Nf[:, 2])) * (ridge(phi * 2.0 + 0.4 * NOISE_A(S)) - 0.85)   # (on the sides only: on the chest they read as muscles)
+        d += chan + zip_ + hem
+        if os.environ.get('NOSHAPE', '1') == '1':
+            return d
+        return shape_detail(S, Nf, d)
+    torso_w = lambda u_: np.clip((0.8 - armw[u_]) / 0.3, 0, 1) * (1 - np.clip(neckw[u_] * 2, 0, 1))
+    S, Fq, W, base, src = shell(used, Fl, th, detail, LEVELS, drape=70, keep=0.12, pre=0,
+                                envelopes=[(torso_w, J['spine05'] - np.array([0, 0.6, 0]), J['neck01'], dict(sig=(3.4, 2.6), lift=0.06))], clear=0.03)
     return S, Fq, W
 
 
@@ -478,15 +515,21 @@ def build_pants():
         u = np.where(kind == 'leg_up', t, 1 + t)               # 0 hip, 1 knee, 2 ankle
         ax = limb_axis(S)
         knee = np.exp(-((u - 1.0) / 0.32) ** 2)
-        ankle = smoothstep(1.4, 1.95, u)
-        g1 = gabor(S, Nf, ax, 0.95, 0, 34, 1.1, 31, stretch=2.0, F=FQ[0])
-        g2 = gabor(S, Nf, ax, 0.45, 0, 25, 0.9, 32, stretch=1.8, F=FQ[0])
-        g3 = gabor(S, Nf, np.cross(ax, Nf), 1.1, 0, 25, 0.9, 33, stretch=3.0, F=FQ[0])     # long drape folds down the leg
-        d = (0.05 + 0.05 * knee) * g1 + (0.025 + 0.07 * ankle) * g2 + 0.06 * g3 * (u < 1.5)
-        d += 0.01 * NOISE_C(S)
+        ankle = smoothstep(1.5, 1.95, u)
+        # a few big, long folds down the leg, a soft break at the knee and gathers at the ankle over the sneaker
+        g_long = gabor(S, Nf, np.cross(ax, Nf), 1.2, 0, 14, 0.8, 33, stretch=6.0, F=FQ[0])
+        g_knee = gabor(S, Nf, ax, 1.2, 0, 24, 0.6, 31, stretch=2.6, F=FQ[0])
+        g_ank = gabor(S, Nf, ax, 0.7, 0, 20, 0.9, 32, stretch=2.4, F=FQ[0])
+        d = 0.12 * g_long + 0.05 * knee * g_knee + 0.13 * ankle * g_ank
         d -= 0.2 * smoothstep(1.9, 2.05, u)                    # the elastic cuff draws in
-        return d
-    S, Fq, W, base, src = shell(used, Fl, th, detail, LEVELS, drape=60, keep=0.12, pre=0)
+        if os.environ.get('NOSHAPE', '1') == '1':
+            return d
+        return shape_detail(S, Nf, d)
+    envs = []
+    for sd in 'LR':
+        envs.append((lambda u_, sd=sd: np.clip(RW[u_, D(f'thigh{sd}')] * 1.6 - 0.3, 0, 1), J[f'upperleg01.{sd}'], J[f'lowerleg01.{sd}']))
+        envs.append((lambda u_, sd=sd: np.clip(RW[u_, D(f'shin{sd}')] * 1.6 - 0.3, 0, 1), J[f'lowerleg01.{sd}'], J[f'foot.{sd}']))
+    S, Fq, W, base, src = shell(used, Fl, th, detail, LEVELS, drape=60, keep=0.12, pre=0, envelopes=envs)
     return S, Fq, W
 
 
@@ -978,7 +1021,8 @@ if __name__ == '__main__':
         n_ = len(p['V']); a = ao[o:o + n_]; o += n_
         a = fl.smooth(a, p['Q'], n_iter=8, lam=0.5, mu=0)
         base = p.get('C', np.ones((n_, 3)))
-        cav = cavity(p['V'], p['Q']) if p['name'] in ('jacket', 'pants', 'cap') else np.zeros(n_)
+        # (only the big folds darken: a fine cavity term drew every small dent, and on the chest it read as muscles)
+        cav = cavity(p['V'], p['Q'], k=16) * 0.6 if p['name'] in ('jacket', 'pants') else cavity(p['V'], p['Q']) if p['name'] == 'cap' else np.zeros(n_)
         lo_ = 0.62 if p['name'] in ('skin', 'eyes') else 0.2
         shade = np.clip(lo_ + (1 - lo_) * a, 0, 1) ** 1.1 * np.clip(1 - 6.0 * np.maximum(cav, 0), 0.45, 1) * np.clip(1 + 2.0 * np.maximum(-cav, 0), 1, 1.12)
         if os.environ.get('NOAO'): shade = np.ones(n_)
@@ -991,6 +1035,13 @@ if __name__ == '__main__':
             p['Q'] = inv.ravel().reshape(-1, 4); src_ = uq[:, 0]
             p['V'], p['W'], p['C'], p['N'], p['UV'] = p['V'][src_], p['W'][src_], p['C'][src_], Nn_[src_], VT[uq[:, 1]]
         p['F'] = fl.quads_to_tris(p['Q'])
+    # the jacket and trousers: a UV atlas and a colour map baked from the cloth photographs (tools/make_cloth3d.py)
+    if not os.environ.get('NOCLOTHMAP'):
+        import make_cloth3d
+        occ = np.concatenate([p['V'] for p in parts])
+        name_ = 'cloth-phone.jpg' if LEVELS == 1 else 'cloth.jpg'
+        info_ = make_cloth3d.bake_cloth(parts, {'jacket', 'pants'}, 1024 if LEVELS == 1 else 2048, os.path.join(OUT, name_), fl.vertex_normals, occ)
+        print('cloth map', name_, info_)
     # a light copy for rays and outlines
     allT, off = [], 0
     for p in parts:

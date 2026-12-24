@@ -112,7 +112,7 @@ function patch(mat, kind) {
           normal = normalize(abs(det) * normal - grad * (0.00025 + 0.0006 * dark));
         }
         #endif
-        #if KIND == 0
+        #if KIND == 0 && !defined(USE_MAP)
         if (L < 0.5) {
           // fine crumples in the fabric (as a bump on the rest shape)
           vec3 rp = vRest * vec3(3.2, 4.4, 3.2);
@@ -138,6 +138,24 @@ function patch(mat, kind) {
         #endif
         totalEmissiveRadiance += uEdge * burn;`)
       .replace('#include <opaque_fragment>', `
+        #if KIND == 0
+        if (L < 0.5) {
+          // matte cloth under a big even studio light: a soft grey sheen where the folds turn away from us,
+          // a little stronger on the faces that look up into the light; the fold bottoms stay dark
+          float fr = 1.0 - clamp(dot(normal, geometryViewDir), 0.0, 1.0);
+          float up = 0.55 + 0.45 * clamp(dot(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.25, 0.0)).xyz)), 0.0, 1.0);
+          float occ = 1.0;
+          #ifdef USE_COLOR
+          occ = smoothstep(0.15, 0.9, vColor.g);
+          #endif
+          // (both follow the photographed fabric: brighter where its weave and creases are lighter, so it stays cloth)
+          float weave = clamp(dot(diffuseColor.rgb, vec3(0.333)) / 0.012, 0.4, 1.6);
+          outgoingLight += vec3(0.34, 0.34, 0.35) * pow(fr, 2.0) * up * occ * weave;
+          // and a broad, faint lift on the faces turned to the key light (top left, in front): matte, no gloss
+          vec3 keyV = normalize((viewMatrix * vec4(-0.3, 0.6, 0.75, 0.0)).xyz);
+          outgoingLight += vec3(0.1, 0.1, 0.105) * pow(clamp(dot(normal, keyV), 0.0, 1.0), 3.0) * occ * weave;
+        }
+        #endif
         {
           float facing = clamp(dot(nonPerturbedNormal, geometryViewDir), 0.0, 1.0);
           if (L > 0.5) {
@@ -224,13 +242,16 @@ let shared = null;
 // his skin's colour map (MakeHuman's UV layout): an even tone and, over the face, a photograph of an original man
 const skinMap = new THREE.TextureLoader().load(new URL('skin.jpg', BASE).href);
 skinMap.colorSpace = THREE.SRGBColorSpace; skinMap.anisotropy = 8;
+// his jacket and trousers: a colour map baked from photographs of the cloth (tools/make_cloth3d.py)
+const clothMap = new THREE.TextureLoader().load(new URL(small ? 'cloth-phone.jpg' : 'cloth.jpg', BASE).href);
+clothMap.colorSpace = THREE.SRGBColorSpace; clothMap.anisotropy = 8;
 function materials() {
   const M = (o, kind) => patch(new THREE.MeshPhysicalMaterial({ vertexColors: true, ...o }), kind);
   return {
     skin: M({ map: skinMap, color: 0xffffff, roughness: 0.5, sheen: 0.4, sheenColor: new THREE.Color(0xffb8a0), sheenRoughness: 0.55, envMapIntensity: 0.5 }, 1),
     eyes: M({ color: 0x0c0a09, roughness: 0.08, clearcoat: 1, envMapIntensity: 1 }, 3),
-    jacket: M({ color: 0x121214, roughness: 0.72, sheen: 0.7, sheenColor: new THREE.Color(0x26262c), sheenRoughness: 0.45, clearcoat: 0.06, clearcoatRoughness: 0.5, envMapIntensity: 0.5, side: THREE.DoubleSide }, 0),
-    pants: M({ color: 0x131315, roughness: 0.9, sheen: 0.7, sheenColor: new THREE.Color(0x24242a), sheenRoughness: 0.6, envMapIntensity: 0.45, side: THREE.DoubleSide }, 0),
+    jacket: M({ map: clothMap, color: 0xffffff, roughness: 0.82, sheen: 1, sheenColor: new THREE.Color(0x4a4a50), sheenRoughness: 0.5, envMapIntensity: 0.5, side: THREE.DoubleSide }, 0),
+    pants: M({ map: clothMap, color: 0xffffff, roughness: 0.88, sheen: 1, sheenColor: new THREE.Color(0x46464c), sheenRoughness: 0.55, envMapIntensity: 0.45, side: THREE.DoubleSide }, 0),
     cap: M({ color: 0x0f0f11, roughness: 0.95, sheen: 0.8, sheenColor: new THREE.Color(0x26262a), sheenRoughness: 0.7, envMapIntensity: 0.35, side: THREE.DoubleSide }, 0),
     frame: M({ color: 0x040405, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.32, side: THREE.DoubleSide }, 3),
     lens: M({ color: 0x010102, roughness: 0.05, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 0.3, side: THREE.DoubleSide }, 3),
